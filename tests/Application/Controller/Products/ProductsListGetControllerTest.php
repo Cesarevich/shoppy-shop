@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Controller\Products;
+namespace App\Tests\Application\Controller\Products;
 
 final class ProductsListGetControllerTest extends ProductsWebTestCase
 {

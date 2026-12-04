@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Controller\Products;
+namespace App\Tests\Application\Controller\Products;
 
 use App\Catalog\Product\Domain\ListingStatus;
 use App\Catalog\Product\Domain\ValueObject\ProductId;

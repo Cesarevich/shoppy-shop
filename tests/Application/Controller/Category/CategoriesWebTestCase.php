@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Controller\Category;
+namespace App\Tests\Application\Controller\Category;
 
 use App\Catalog\Category\Domain\Category;
 use App\Catalog\Category\Domain\Repository\CategoryRepository;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Controller\Type;
+namespace App\Tests\Application\Controller\Type;
 
 use App\Catalog\Type\Domain\ValueObject\TypeId;
 use App\Tests\Mother\Catalog\Type\CreateTypeCommandMother;
