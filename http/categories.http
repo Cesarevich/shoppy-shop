@@ -26,3 +26,8 @@ Content-Type: application/json
     "typeId": "{{bookTypeId}}",
     "parentId": "{{bookCategoryId}}"
 }
+
+### Get category
+# @name getCategory
+GET {{host}}/categories/{{bookCategoryId}}
+Accept: application/json

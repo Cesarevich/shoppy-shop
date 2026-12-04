@@ -9,7 +9,7 @@ use App\Shared\Domain\DomainError;
 
 final class TypeCodeAlreadyExists extends DomainError
 {
-    public function __construct(private readonly TypeCode $code)
+    public function __construct(private readonly TypeCode $typeCode)
     {
         parent::__construct();
     }
@@ -21,6 +21,6 @@ final class TypeCodeAlreadyExists extends DomainError
 
     protected function errorMessage(): string
     {
-        return sprintf('The type code <%s> already exists', $this->code->value());
+        return sprintf('The type code <%s> already exists', $this->typeCode->value());
     }
 }

@@ -72,7 +72,8 @@ final class ProductCategoryCreatorTest extends TestCase
         $productCategoryRepository = new InMemoryProductCategoryRepository();
         $categoryRepository = new InMemoryCategoryRepository();
 
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $creator = new ProductCategoryCreator(
             $productRepository,
@@ -97,7 +98,8 @@ final class ProductCategoryCreatorTest extends TestCase
         $productCategoryRepository = new InMemoryProductCategoryRepository();
         $categoryRepository = new InMemoryCategoryRepository();
 
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $creator = new ProductCategoryCreator(
             $productRepository,
@@ -127,7 +129,8 @@ final class ProductCategoryCreatorTest extends TestCase
         $categoryRepository = new InMemoryCategoryRepository();
         $categoryRepository->save($category);
 
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $creator = new ProductCategoryCreator(
             $productRepository,
@@ -158,7 +161,8 @@ final class ProductCategoryCreatorTest extends TestCase
         $categoryRepository = new InMemoryCategoryRepository();
         $categoryRepository->save($category);
 
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $creator = new ProductCategoryCreator(
             $productRepository,

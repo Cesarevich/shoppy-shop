@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Catalog\Category\Application\Create;
 
 use App\Catalog\Category\Application\Create\CreateCategoryCommandHandler;
+use App\Catalog\Category\Domain\Event\CategoryCreatedDomainEvent;
 use App\Catalog\Category\Domain\Exception\CategoryAlreadyExists;
 use App\Catalog\Category\Domain\Exception\CategoryNotExists;
 use App\Catalog\Category\Domain\Exception\CategoryParentTypeMismatch;
@@ -32,7 +33,13 @@ final class CreateCategoryCommandHandlerTest extends TestCase
         $typeRepository->save($type);
 
         $categoryRepository = new InMemoryCategoryRepository();
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->once())
+            ->method('publish')
+            ->with($this->callback(
+                static fn(CategoryCreatedDomainEvent $event): bool => $event->aggregateId() === $command->id()
+                    && 'category.created' === $event::eventName(),
+            ));
 
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
 
@@ -59,7 +66,13 @@ final class CreateCategoryCommandHandlerTest extends TestCase
 
         $categoryRepository = new InMemoryCategoryRepository();
         $categoryRepository->save($parent);
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->once())
+            ->method('publish')
+            ->with($this->callback(
+                static fn(CategoryCreatedDomainEvent $event): bool => $event->aggregateId() === $command->id()
+                    && 'category.created' === $event::eventName(),
+            ));
 
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
         $savedCategory = $categoryRepository->search(new CategoryId($command->id()));
@@ -76,7 +89,8 @@ final class CreateCategoryCommandHandlerTest extends TestCase
 
         $typeRepository = new InMemoryTypeRepository();
         $categoryRepository = new InMemoryCategoryRepository();
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $this->expectException(TypeNotExists::class);
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
@@ -92,7 +106,8 @@ final class CreateCategoryCommandHandlerTest extends TestCase
 
         $categoryRepository = new InMemoryCategoryRepository();
         $categoryRepository->save(CategoryMother::fromCommand($command));
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $this->expectException(CategoryAlreadyExists::class);
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
@@ -107,7 +122,8 @@ final class CreateCategoryCommandHandlerTest extends TestCase
         $typeRepository->save($type);
 
         $categoryRepository = new InMemoryCategoryRepository();
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $this->expectException(CategoryNotExists::class);
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
@@ -127,7 +143,8 @@ final class CreateCategoryCommandHandlerTest extends TestCase
 
         $categoryRepository = new InMemoryCategoryRepository();
         $categoryRepository->save($parent);
-        $eventBus = $this->createStub(EventBus::class);
+        $eventBus = $this->createMock(EventBus::class);
+        $eventBus->expects($this->never())->method('publish');
 
         $this->expectException(CategoryParentTypeMismatch::class);
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);

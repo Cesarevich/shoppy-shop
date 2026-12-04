@@ -8,12 +8,10 @@ use App\Catalog\Product\Application\Change\ChangeProductCommandHandler;
 use App\Catalog\Product\Application\Change\ProductChange;
 use App\Catalog\Product\Domain\Event\ProductChangedDomainEvent;
 use App\Catalog\Product\Domain\Exception\ProductNotExists;
-use App\Catalog\Product\Domain\Product;
-use App\Catalog\Product\Domain\Repository\ProductRepository;
-use App\Catalog\Product\Domain\ValueObject\ProductId;
+use App\Catalog\Product\Infrastructure\Persistence\InMemoryProductRepository;
 use App\Shared\Domain\Bus\Event\EventBus;
-use App\Tests\Mother\Catalog\Product\ProductMother;
 use App\Tests\Mother\Catalog\Product\ChangeProductCommandMother;
+use App\Tests\Mother\Catalog\Product\ProductMother;
 use PHPUnit\Framework\TestCase;
 
 final class ChangeProductCommandHandlerTest extends TestCase
@@ -21,24 +19,13 @@ final class ChangeProductCommandHandlerTest extends TestCase
     public function testChangesExistingProduct(): void
     {
         $existing = ProductMother::create();
-        $command = ChangeProductCommandMother::create(id: $existing->id()->value(), title: 'Clean Architecture revised');
+        $command = ChangeProductCommandMother::create(
+            id: $existing->id()->value(),
+            title: 'Clean Architecture revised',
+        );
 
-        $repository = $this->createMock(ProductRepository::class);
-        $repository->expects($this->once())
-            ->method('search')
-            ->with($this->callback(
-                static fn(ProductId $id): bool => $id->equals($existing->id()),
-            ))
-            ->willReturn($existing);
-        $repository->expects($this->once())
-            ->method('save')
-            ->with($this->callback(
-                static fn(Product $saved): bool => $saved->id()->equals($existing->id())
-                    && $saved->typeId()->equals($existing->typeId())
-                    && $saved->title()->value() === $command->title()
-                    && $saved->year()?->value() === $command->year()
-                    && $saved->listingStatus() === $existing->listingStatus(),
-            ));
+        $repository = new InMemoryProductRepository();
+        $repository->save($existing);
 
         $eventBus = $this->createMock(EventBus::class);
         $eventBus->expects($this->once())
@@ -48,26 +35,33 @@ final class ChangeProductCommandHandlerTest extends TestCase
                     && 'product.changed' === $event::eventName(),
             ));
 
-        $handler = new ChangeProductCommandHandler(new ProductChange($repository, $eventBus));
-        $handler->__invoke($command);
+        $this->handler($repository, $eventBus)->__invoke($command);
+
+        $saved = $repository->search($existing->id());
+        self::assertNotNull($saved);
+        self::assertTrue($saved->id()->equals($existing->id()));
+        self::assertTrue($saved->typeId()->equals($existing->typeId()));
+        self::assertSame($command->title(), $saved->title()->value());
+        self::assertSame($command->year(), $saved->year()?->value());
+        self::assertSame($existing->listingStatus(), $saved->listingStatus());
     }
 
     public function testFailsWhenProductDoesNotExist(): void
     {
         $command = ChangeProductCommandMother::create();
-
-        $repository = $this->createMock(ProductRepository::class);
-        $repository->expects($this->once())
-            ->method('search')
-            ->willReturn(null);
-        $repository->expects($this->never())->method('save');
+        $repository = new InMemoryProductRepository();
 
         $eventBus = $this->createMock(EventBus::class);
         $eventBus->expects($this->never())->method('publish');
 
-        $handler = new ChangeProductCommandHandler(new ProductChange($repository, $eventBus));
-
         $this->expectException(ProductNotExists::class);
-        $handler->__invoke($command);
+        $this->handler($repository, $eventBus)->__invoke($command);
+    }
+
+    private function handler(
+        InMemoryProductRepository $repository,
+        EventBus $eventBus,
+    ): ChangeProductCommandHandler {
+        return new ChangeProductCommandHandler(new ProductChange($repository, $eventBus));
     }
 }
