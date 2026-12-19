@@ -9,7 +9,6 @@ use App\Catalog\Category\Domain\ValueObject\CategoryId;
 use App\Catalog\Product\Application\Create\CreateProductCommand;
 use App\Catalog\Product\Domain\ListingStatus;
 use App\Catalog\Product\Domain\Product;
-use App\Catalog\Product\Domain\Repository\ProductCategoryRepository;
 use App\Catalog\Product\Domain\Repository\ProductRepository;
 use App\Catalog\Product\Domain\ValueObject\ProductId;
 use App\Catalog\Type\Domain\Type;
@@ -65,19 +64,35 @@ abstract class ProductsWebTestCase extends WebTestCase
         return $category;
     }
 
-    protected function assertStoredProductCategory(ProductId $productId, CategoryId $categoryId): void
-    {
+    protected function assertStoredProductCategory(
+        ProductId $productId,
+        CategoryId $categoryId,
+        int $priority,
+    ): void {
         $this->entityManager()->clear();
 
-        /** @var ProductCategoryRepository $productCategories */
-        $productCategories = self::getContainer()->get(ProductCategoryRepository::class);
-        $productCategory = $productCategories->search($productId);
-        if (null === $productCategory) {
-            throw new LogicException(sprintf('Product category for <%s> was not found after request.', $productId->value()));
+        /** @var ProductRepository $products */
+        $products = self::getContainer()->get(ProductRepository::class);
+        $product = $products->search($productId);
+        if (null === $product) {
+            throw new LogicException(sprintf('Product <%s> was not found after request.', $productId->value()));
         }
 
-        self::assertTrue($productCategory->productId()->equals($productId));
-        self::assertTrue($productCategory->categoryId()->equals($categoryId));
+        foreach ($product->categories() as $productCategory) {
+            if (!$productCategory->categoryId()->equals($categoryId)) {
+                continue;
+            }
+
+            self::assertSame($priority, $productCategory->priority());
+
+            return;
+        }
+
+        throw new LogicException(sprintf(
+            'Product <%s> has no category <%s> after request.',
+            $productId->value(),
+            $categoryId->value(),
+        ));
     }
 
     protected function assertStoredProductHasListingStatus(ListingStatus $expected, ProductId $id): void

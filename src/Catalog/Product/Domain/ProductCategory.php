@@ -5,35 +5,28 @@ declare(strict_types=1);
 namespace App\Catalog\Product\Domain;
 
 use App\Catalog\Category\Domain\ValueObject\CategoryId;
-use App\Catalog\Product\Domain\Event\ProductCategoryCreatedDomainEvent;
 use App\Catalog\Product\Domain\ValueObject\ProductId;
-use App\Shared\Domain\Aggregate\AggregateRoot;
 
-final class ProductCategory extends AggregateRoot // todo это не агрегат, а объект который добавляет связь это должно принадлежать или одной или другой
-    // аггрегату и что-то типа коллекции внутри которой есть метод add и через него добавлять связь
+final class ProductCategory
 {
     public function __construct(
-        private readonly ProductId $productId,
+        private readonly Product $product,
         private readonly CategoryId $categoryId,
+        private readonly int $priority,
     ) {}
-
-    public static function create(
-        ProductId $productId,
-        CategoryId $categoryId,
-    ): self {
-        $productCategory = new self($productId, $categoryId);
-        $productCategory->record(ProductCategoryCreatedDomainEvent::fromProductCategory($productCategory));
-
-        return $productCategory;
-    }
 
     public function productId(): ProductId
     {
-        return $this->productId;
+        return $this->product->id();
     }
 
     public function categoryId(): CategoryId
     {
         return $this->categoryId;
+    }
+
+    public function priority(): int
+    {
+        return $this->priority;
     }
 }

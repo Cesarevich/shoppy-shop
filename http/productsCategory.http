@@ -1,8 +1,31 @@
+# Перед этими запросами: тип @bookTypeId, товар @productId этого типа,
+# дочерняя полка @childBookCategoryId из http/categories.http.
+# Первый PUT сажает с priority 1, второй — со следующим priority.
 @host = http://localhost:8083
 @productId = 1c8f8d2e-6b1a-4f3c-9e7d-2a4b6c8d0e12
+@bookTypeId = 3c8f8d2e-6b1a-4f3c-9e7d-2a4b6c8d0e17
 @childBookCategoryId = 6ec0bd7f-11c0-43da-975e-2a8ad9ebae07
+@extraBookCategoryId = 6ec0bd7f-11c0-43da-975e-2a8ad9ebae09
 
-### Put product to category
+### Create an extra shelf of the same type
+# @name createExtraCategory
+PUT {{host}}/categories/{{extraBookCategoryId}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "title": "Роман",
+  "typeId": "{{bookTypeId}}",
+  "parentId": null
+}
+
+### Put product on the main shelf
 # @name putProductCategory
 PUT {{host}}/products/{{productId}}/categories/{{childBookCategoryId}}
+Accept: application/json
+
+### Put product on an additional shelf of the same type
+# The first shelf stays priority 1. Repeating either request answers 409.
+# @name putProductExtraCategory
+PUT {{host}}/products/{{productId}}/categories/{{extraBookCategoryId}}
 Accept: application/json

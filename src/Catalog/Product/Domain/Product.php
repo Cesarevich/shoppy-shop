@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Catalog\Product\Domain;
 
+use App\Catalog\Category\Domain\ValueObject\CategoryId;
+use App\Catalog\Product\Domain\Event\ProductCategoryCreatedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductChangedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductCreatedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductListedDomainEvent;
@@ -11,6 +13,7 @@ use App\Catalog\Product\Domain\Event\ProductRelistedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductWithdrawnDomainEvent;
 use App\Catalog\Product\Domain\Exception\ProductAlreadyOnSale;
 use App\Catalog\Product\Domain\Exception\ProductAlreadyWithdrawn;
+use App\Catalog\Product\Domain\Exception\ProductCategoryAlreadyExists;
 use App\Catalog\Product\Domain\Exception\ProductNotInDraft;
 use App\Catalog\Product\Domain\Exception\ProductNotOnSale;
 use App\Catalog\Product\Domain\Exception\ProductNotWithdrawn;
@@ -27,12 +30,17 @@ use App\Shared\Domain\Aggregate\AggregateRoot;
 
 final class Product extends AggregateRoot
 {
+    /** @var list<ProductCategory> */
+    private array $categories;
+
     public function __construct(
         private readonly ProductId $id,
         private readonly TypeId $typeId,
         private ProductDetails $productDetails,
         private ListingStatus $listingStatus,
-    ) {}
+    ) {
+        $this->categories = [];
+    }
 
     public static function create(
         ProductId $id,
@@ -84,6 +92,32 @@ final class Product extends AggregateRoot
         $this->record(ProductRelistedDomainEvent::fromProduct($this));
     }
 
+
+    public function placeOn(CategoryId $categoryId): void
+    {
+        if (!isset($this->categories)) {
+            $this->categories = [];
+        }
+
+        $nextPriority = 1;
+
+        foreach ($this->categories as $productCategory) {
+            if ($productCategory->categoryId()->equals($categoryId)) {
+                throw new ProductCategoryAlreadyExists($this->id, $categoryId);
+            }
+
+            $nextPriority = max($nextPriority, $productCategory->priority() + 1);
+        }
+
+        $productCategory = new ProductCategory(
+            $this,
+            $categoryId,
+            $nextPriority,
+        );
+        $this->categories[] = $productCategory;
+        $this->record(ProductCategoryCreatedDomainEvent::fromProductCategory($productCategory));
+    }
+
     public function withdraw(): void
     {
         if ($this->listingStatus === ListingStatus::Withdrawn) {
@@ -99,6 +133,22 @@ final class Product extends AggregateRoot
     public function id(): ProductId
     {
         return $this->id;
+    }
+
+    /** @param list<ProductCategory> $categories */
+    public function restoreCategories(array $categories): void
+    {
+        $this->categories = array_values($categories);
+    }
+
+    /** @return list<ProductCategory> */
+    public function categories(): array
+    {
+        if (!isset($this->categories)) {
+            return [];
+        }
+
+        return array_values($this->categories);
     }
 
     public function typeId(): TypeId

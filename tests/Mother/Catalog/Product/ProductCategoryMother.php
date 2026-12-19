@@ -5,27 +5,20 @@ declare(strict_types=1);
 namespace App\Tests\Mother\Catalog\Product;
 
 use App\Catalog\Category\Domain\ValueObject\CategoryId;
-use App\Catalog\Product\Application\CreateProductCategory\CreateProductCategoryCommand;
+use App\Catalog\Product\Domain\Product;
 use App\Catalog\Product\Domain\ProductCategory;
-use App\Catalog\Product\Domain\ValueObject\ProductId;
 
 final class ProductCategoryMother
 {
     public static function create(
-        ?ProductId $productId = null,
+        Product $product,
         ?CategoryId $categoryId = null,
+        int $priority = 1,
     ): ProductCategory {
         return new ProductCategory(
-            $productId ?? ProductId::random(),
+            $product,
             $categoryId ?? CategoryId::random(),
-        );
-    }
-
-    public static function fromCommand(CreateProductCategoryCommand $command): ProductCategory
-    {
-        return new ProductCategory(
-            new ProductId($command->productId()),
-            new CategoryId($command->categoryId()),
+            $priority,
         );
     }
 }

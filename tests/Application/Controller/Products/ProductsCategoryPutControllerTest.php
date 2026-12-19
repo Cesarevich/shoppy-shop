@@ -19,7 +19,28 @@ final class ProductsCategoryPutControllerTest extends ProductsWebTestCase
             '/products/' . $product->id()->value() . '/categories/' . $category->id()->value(),
         );
         self::assertResponseStatusCodeSame(201);
-        $this->assertStoredProductCategory($product->id(), $category->id());
+        $this->assertStoredProductCategory($product->id(), $category->id(), 1);
+    }
+
+    public function testAddsAnotherCategoryOfTheSameType(): void
+    {
+        $product = $this->storeProduct();
+        $mainCategory = $this->storeCategory($product->typeId());
+        $extraCategory = $this->storeCategory($product->typeId());
+
+        $this->client->jsonRequest(
+            'PUT',
+            '/products/' . $product->id()->value() . '/categories/' . $mainCategory->id()->value(),
+        );
+        self::assertResponseStatusCodeSame(201);
+
+        $this->client->jsonRequest(
+            'PUT',
+            '/products/' . $product->id()->value() . '/categories/' . $extraCategory->id()->value(),
+        );
+        self::assertResponseStatusCodeSame(201);
+        $this->assertStoredProductCategory($product->id(), $mainCategory->id(), 1);
+        $this->assertStoredProductCategory($product->id(), $extraCategory->id(), 2);
     }
 
     public function testRejectsWhenProductDoesNotExist(): void

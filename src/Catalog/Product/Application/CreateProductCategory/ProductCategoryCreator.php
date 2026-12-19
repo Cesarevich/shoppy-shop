@@ -7,11 +7,8 @@ namespace App\Catalog\Product\Application\CreateProductCategory;
 use App\Catalog\Category\Domain\Exception\CategoryNotExists;
 use App\Catalog\Category\Domain\Repository\CategoryRepository;
 use App\Catalog\Category\Domain\ValueObject\CategoryId;
-use App\Catalog\Product\Domain\Exception\ProductCategoryAlreadyExists;
 use App\Catalog\Product\Domain\Exception\ProductCategoryTypeMismatch;
 use App\Catalog\Product\Domain\Exception\ProductNotExists;
-use App\Catalog\Product\Domain\ProductCategory;
-use App\Catalog\Product\Domain\Repository\ProductCategoryRepository;
 use App\Catalog\Product\Domain\Repository\ProductRepository;
 use App\Catalog\Product\Domain\ValueObject\ProductId;
 use App\Shared\Domain\Bus\Event\EventBus;
@@ -20,7 +17,6 @@ final readonly class ProductCategoryCreator
 {
     public function __construct(
         private ProductRepository $productRepository,
-        private ProductCategoryRepository $productCategoryRepository,
         private CategoryRepository $categoryRepository,
         private EventBus $bus,
     ) {}
@@ -47,17 +43,8 @@ final readonly class ProductCategoryCreator
             );
         }
 
-        $productCategory = $this->productCategoryRepository->search($productId);
-        if (null !== $productCategory) {
-            throw new ProductCategoryAlreadyExists($productId, $productCategory->categoryId());
-        }
-
-        $productCategory = ProductCategory::create(
-            $productId,
-            $categoryId,
-        );
-
-        $this->productCategoryRepository->save($productCategory);
-        $this->bus->publish(...$productCategory->pullDomainEvents());
+        $product->placeOn($categoryId);
+        $this->productRepository->save($product);
+        $this->bus->publish(...$product->pullDomainEvents());
     }
 }

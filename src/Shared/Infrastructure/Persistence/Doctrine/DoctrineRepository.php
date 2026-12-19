@@ -18,6 +18,15 @@ abstract class DoctrineRepository
         $this->entityManager->flush();
     }
 
+    protected function persistAll(object ...$entities): void
+    {
+        foreach ($entities as $entity) {
+            $this->entityManager->persist($entity);
+        }
+
+        $this->entityManager->flush();
+    }
+
     /**
      * @template T of object
      *

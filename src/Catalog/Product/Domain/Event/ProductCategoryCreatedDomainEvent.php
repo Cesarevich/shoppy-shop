@@ -12,6 +12,7 @@ final class ProductCategoryCreatedDomainEvent extends DomainEvent
     public function __construct(
         string $productId,
         private readonly string $categoryId,
+        private readonly int $priority,
         ?string $eventId = null,
         ?string $occurredOn = null,
     ) {
@@ -28,6 +29,7 @@ final class ProductCategoryCreatedDomainEvent extends DomainEvent
         return new self(
             $aggregateId,
             self::stringFrom($body, 'categoryId'),
+            self::intFrom($body, 'priority'),
             $eventId,
             $occurredOn,
         );
@@ -37,6 +39,7 @@ final class ProductCategoryCreatedDomainEvent extends DomainEvent
     {
         return [
             'categoryId' => $this->categoryId,
+            'priority' => $this->priority,
         ];
     }
 
@@ -45,6 +48,7 @@ final class ProductCategoryCreatedDomainEvent extends DomainEvent
         return new self(
             $productCategory->productId()->value(),
             $productCategory->categoryId()->value(),
+            $productCategory->priority(),
         );
     }
 
@@ -54,5 +58,13 @@ final class ProductCategoryCreatedDomainEvent extends DomainEvent
         $value = $body[$key] ?? '';
 
         return is_string($value) ? $value : '';
+    }
+
+    /** @param array<string, mixed> $body */
+    private static function intFrom(array $body, string $key): int
+    {
+        $value = $body[$key] ?? 0;
+
+        return is_int($value) ? $value : 0;
     }
 }
