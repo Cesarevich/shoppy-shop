@@ -12,7 +12,7 @@ final class ProductCategory
     public function __construct(
         private readonly Product $product,
         private readonly CategoryId $categoryId,
-        private readonly int $priority,
+        private int $priority,
     ) {}
 
     public function productId(): ProductId
@@ -28,5 +28,10 @@ final class ProductCategory
     public function priority(): int
     {
         return $this->priority;
+    }
+
+    public function changePriority(int $priority): void
+    {
+        $this->priority = $priority;
     }
 }

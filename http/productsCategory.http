@@ -29,3 +29,10 @@ Accept: application/json
 # @name putProductExtraCategory
 PUT {{host}}/products/{{productId}}/categories/{{extraBookCategoryId}}
 Accept: application/json
+
+### Change the main shelf
+# 204. extraBookCategoryId becomes priority 1.
+# The previous main shelf gets the previous priority of extraBookCategoryId.
+# @name changeMainCategory
+PUT {{host}}/products/{{productId}}/main-category/{{extraBookCategoryId}}
+Accept: application/json

@@ -18,8 +18,8 @@ use App\Catalog\Type\Domain\ValueObject\TypeId;
 use App\Catalog\Type\Infrastructure\Persistence\InMemoryTypeRepository;
 use App\Shared\Domain\Bus\Event\EventBus;
 use App\Tests\Mother\Catalog\Category\CategoryMother;
-use App\Tests\Mother\Catalog\Type\TypeMother;
 use App\Tests\Mother\Catalog\Category\CreateCategoryCommandMother;
+use App\Tests\Mother\Catalog\Type\TypeMother;
 use PHPUnit\Framework\TestCase;
 
 final class CreateCategoryCommandHandlerTest extends TestCase

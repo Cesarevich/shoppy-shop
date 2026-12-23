@@ -9,11 +9,13 @@ use App\Catalog\Product\Domain\Event\ProductCategoryCreatedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductChangedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductCreatedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductListedDomainEvent;
+use App\Catalog\Product\Domain\Event\ProductMainCategoryChangedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductRelistedDomainEvent;
 use App\Catalog\Product\Domain\Event\ProductWithdrawnDomainEvent;
 use App\Catalog\Product\Domain\Exception\ProductAlreadyOnSale;
 use App\Catalog\Product\Domain\Exception\ProductAlreadyWithdrawn;
 use App\Catalog\Product\Domain\Exception\ProductCategoryAlreadyExists;
+use App\Catalog\Product\Domain\Exception\ProductCategoryNotExists;
 use App\Catalog\Product\Domain\Exception\ProductNotInDraft;
 use App\Catalog\Product\Domain\Exception\ProductNotOnSale;
 use App\Catalog\Product\Domain\Exception\ProductNotWithdrawn;
@@ -92,7 +94,6 @@ final class Product extends AggregateRoot
         $this->record(ProductRelistedDomainEvent::fromProduct($this));
     }
 
-
     public function placeOn(CategoryId $categoryId): void
     {
         if (!isset($this->categories)) {
@@ -116,6 +117,43 @@ final class Product extends AggregateRoot
         );
         $this->categories[] = $productCategory;
         $this->record(ProductCategoryCreatedDomainEvent::fromProductCategory($productCategory));
+    }
+
+    public function changeMainCategory(CategoryId $categoryId): void
+    {
+        if (!isset($this->categories)) {
+            $this->categories = [];
+        }
+
+        $newMainCategory = null;
+        $currentMainCategory = null;
+
+        foreach ($this->categories as $productCategory) {
+            if ($productCategory->categoryId()->equals($categoryId)) {
+                $newMainCategory = $productCategory;
+            }
+
+            if (1 === $productCategory->priority()) {
+                $currentMainCategory = $productCategory;
+            }
+        }
+
+        if (null === $newMainCategory) {
+            throw new ProductCategoryNotExists($this->id, $categoryId);
+        }
+
+        if ($newMainCategory === $currentMainCategory) {
+            return;
+        }
+
+        $previousPriority = $newMainCategory->priority();
+        $newMainCategory->changePriority(1);
+
+        if (null !== $currentMainCategory) {
+            $currentMainCategory->changePriority($previousPriority);
+        }
+
+        $this->record(ProductMainCategoryChangedDomainEvent::fromProductCategory($newMainCategory));
     }
 
     public function withdraw(): void

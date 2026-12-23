@@ -26,6 +26,9 @@ return (new Config())
         '@PER-CS2x0' => true,
         '@DoctrineAnnotation' => true,
         'no_unused_imports' => true,
+        'ordered_imports' => [
+            'sort_algorithm' => 'alpha',
+        ],
         'php_unit_method_casing' => ['case' => 'camel_case'],
     ])
     ->setFinder($finder);

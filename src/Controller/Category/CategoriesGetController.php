@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Category;
 
-use App\Catalog\Category\Domain\Exception\CategoryNotExists;
-use App\Catalog\Category\Application\Find\FindCategoryQuery;
 use App\Catalog\Category\Application\Find\CategoryResponse;
+use App\Catalog\Category\Application\Find\FindCategoryQuery;
+use App\Catalog\Category\Domain\Exception\CategoryNotExists;
 use App\Shared\Domain\Bus\Query\QueryBus;
 use App\Shared\Domain\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\JsonResponse;
