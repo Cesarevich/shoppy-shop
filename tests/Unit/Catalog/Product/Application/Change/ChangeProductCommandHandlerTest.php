@@ -37,7 +37,7 @@ final class ChangeProductCommandHandlerTest extends TestCase
 
         $this->handler($repository, $eventBus)->__invoke($command);
 
-        $saved = $repository->search($existing->id());
+        $saved = $repository->find($existing->id());
         self::assertNotNull($saved);
         self::assertTrue($saved->id()->equals($existing->id()));
         self::assertTrue($saved->typeId()->equals($existing->typeId()));

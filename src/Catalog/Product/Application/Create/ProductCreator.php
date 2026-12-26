@@ -25,11 +25,11 @@ final readonly class ProductCreator
         TypeId $typeId,
         ProductDetails $productDetails,
     ): Product {
-        if (null === $this->types->search($typeId)) {
+        if (null === $this->types->find($typeId)) {
             throw new TypeNotExists($typeId);
         }
 
-        $product = $this->repository->search($id);
+        $product = $this->repository->find($id);
 
         if (null !== $product) {
             throw new ProductAlreadyExists($id);

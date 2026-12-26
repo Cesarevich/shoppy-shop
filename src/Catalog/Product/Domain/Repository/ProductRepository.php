@@ -12,7 +12,7 @@ interface ProductRepository
 {
     public function save(Product $product): void;
 
-    public function search(ProductId $id): ?Product;
+    public function find(ProductId $id): ?Product;
 
-    public function searchAll(): Products;
+    public function findAll(): Products;
 }

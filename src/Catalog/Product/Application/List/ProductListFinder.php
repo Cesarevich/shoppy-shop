@@ -13,6 +13,6 @@ final readonly class ProductListFinder
 
     public function __invoke(): Products
     {
-        return $this->repository->searchAll();
+        return $this->repository->findAll();
     }
 }

@@ -18,7 +18,7 @@ final class InMemoryCategoryRepository implements CategoryRepository
         $this->categories[$category->id()->value()] = $category;
     }
 
-    public function search(CategoryId $id): ?Category
+    public function find(CategoryId $id): ?Category
     {
         return $this->categories[$id->value()] ?? null;
     }

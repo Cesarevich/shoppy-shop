@@ -23,7 +23,7 @@ final class RecordProductHistoryOnProductWithdrawnTest extends TestCase
 
         $subscriber($event);
 
-        $history = $repository->search($event->eventId());
+        $history = $repository->find($event->eventId());
         self::assertNotNull($history);
         self::assertSame($productId, $history->productId()->value());
         self::assertSame('product.withdrawn', $history->eventName());

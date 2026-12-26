@@ -34,16 +34,16 @@ final readonly class CreateCategoryCommandHandler implements CommandHandler
         $typeId = new TypeId($command->typeId());
         $parentId = (null !== $parentId ? new CategoryId($parentId) : null);
 
-        if (null === $this->typeRepository->search($typeId)) {
+        if (null === $this->typeRepository->find($typeId)) {
             throw new TypeNotExists($typeId);
         }
 
-        if (null !== $this->categoryRepository->search($categoryId)) {
+        if (null !== $this->categoryRepository->find($categoryId)) {
             throw new CategoryAlreadyExists($categoryId);
         }
 
         if (null !== $parentId) {
-            $parent = $this->categoryRepository->search($parentId);
+            $parent = $this->categoryRepository->find($parentId);
             if (null === $parent) {
                 throw new CategoryNotExists($parentId);
             }

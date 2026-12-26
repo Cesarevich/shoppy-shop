@@ -43,7 +43,7 @@ final class CreateCategoryCommandHandlerTest extends TestCase
 
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
 
-        $savedCategory = $categoryRepository->search(new CategoryId($command->id()));
+        $savedCategory = $categoryRepository->find(new CategoryId($command->id()));
         self::assertNotNull($savedCategory);
         self::assertSame($command->id(), $savedCategory->id()->value());
         self::assertSame($command->title(), $savedCategory->title()->value());
@@ -75,7 +75,7 @@ final class CreateCategoryCommandHandlerTest extends TestCase
             ));
 
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
-        $savedCategory = $categoryRepository->search(new CategoryId($command->id()));
+        $savedCategory = $categoryRepository->find(new CategoryId($command->id()));
         self::assertNotNull($savedCategory);
         self::assertSame($command->id(), $savedCategory->id()->value());
         self::assertSame($command->title(), $savedCategory->title()->value());

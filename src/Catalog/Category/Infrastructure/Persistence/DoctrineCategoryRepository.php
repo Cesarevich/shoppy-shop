@@ -16,7 +16,7 @@ final class DoctrineCategoryRepository extends DoctrineRepository implements Cat
         $this->persist($category);
     }
 
-    public function search(CategoryId $id): ?Category
+    public function find(CategoryId $id): ?Category
     {
         return $this->repository(Category::class)->find($id);
     }

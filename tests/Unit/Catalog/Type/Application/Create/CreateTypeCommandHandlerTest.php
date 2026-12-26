@@ -35,7 +35,7 @@ final class CreateTypeCommandHandlerTest extends TestCase
             ));
 
         $this->handler(new TypeCreator($repository), $eventBus)->__invoke($command);
-        $savedType = $repository->search(new TypeId($command->id()));
+        $savedType = $repository->find(new TypeId($command->id()));
         self::assertNotNull($savedType);
         self::assertSame($command->id(), $savedType->id()->value());
         self::assertSame($command->code(), $savedType->code()->value());

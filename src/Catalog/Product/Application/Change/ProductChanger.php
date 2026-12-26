@@ -20,7 +20,7 @@ final readonly class ProductChanger
         ProductId $id,
         ProductDetails $productDetails,
     ): Product {
-        $product = $this->repository->search($id);
+        $product = $this->repository->find($id);
         if (null === $product) {
             throw new ProductNotExists($id);
         }

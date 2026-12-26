@@ -10,7 +10,7 @@ interface ProductHistoryRepository
 {
     public function save(ProductHistory $history): void;
 
-    public function search(string $id): ?ProductHistory;
+    public function find(string $id): ?ProductHistory;
 
-    public function searchAll(ProductId $id): ProductHistories;
+    public function findAll(ProductId $id): ProductHistories;
 }

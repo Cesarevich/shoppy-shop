@@ -46,7 +46,7 @@ final class ProductCategoryCreatorTest extends TestCase
 
         $placed = $this->creator->__invoke($product->id(), $category->id());
 
-        $saved = $this->productRepository->search($product->id());
+        $saved = $this->productRepository->find($product->id());
         self::assertNotNull($saved);
         self::assertCount(1, $saved->categories());
         self::assertTrue($saved->categories()[0]->categoryId()->equals($category->id()));
@@ -70,7 +70,7 @@ final class ProductCategoryCreatorTest extends TestCase
 
         $placed = $this->creator->__invoke($product->id(), $extraCategory->id());
 
-        $saved = $this->productRepository->search($product->id());
+        $saved = $this->productRepository->find($product->id());
         self::assertNotNull($saved);
         self::assertCount(2, $saved->categories());
         self::assertTrue($saved->categories()[0]->categoryId()->equals($mainCategory->id()));

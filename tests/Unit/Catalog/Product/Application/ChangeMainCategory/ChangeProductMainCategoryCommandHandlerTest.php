@@ -44,7 +44,7 @@ class ChangeProductMainCategoryCommandHandlerTest extends TestCase
 
         $this->handler($this->productRepository, $eventBus)->__invoke($command);
 
-        $savedProduct = $this->productRepository->search(new ProductId($command->productId()));
+        $savedProduct = $this->productRepository->find(new ProductId($command->productId()));
         self::assertNotNull($savedProduct);
         $priorityByCategoryId = [];
         foreach ($savedProduct->categories() as $category) {

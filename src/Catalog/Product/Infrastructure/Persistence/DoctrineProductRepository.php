@@ -18,10 +18,7 @@ final class DoctrineProductRepository extends DoctrineRepository implements Prod
         $this->persistAll($product, ...$product->categories());
     }
 
-    // todo отдельным коммитом: search -> find, searchAll -> findAll.
-    // find возвращает значение или null. get на репозиторий не добавляем:
-    // отсутствие агрегата решают Finder и application-сервисы.
-    public function search(ProductId $id): ?Product
+    public function find(ProductId $id): ?Product
     {
         $product = $this->repository(Product::class)->find($id);
         if (null === $product) {
@@ -33,7 +30,7 @@ final class DoctrineProductRepository extends DoctrineRepository implements Prod
         return $product;
     }
 
-    public function searchAll(): Products
+    public function findAll(): Products
     {
         /** @var list<Product> $products */
         $products = $this->repository(Product::class)->findAll();

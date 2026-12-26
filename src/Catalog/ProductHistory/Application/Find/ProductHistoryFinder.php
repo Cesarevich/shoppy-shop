@@ -14,6 +14,6 @@ final readonly class ProductHistoryFinder
 
     public function __invoke(ProductId $id): ProductHistories
     {
-        return $this->repository->searchAll($id);
+        return $this->repository->findAll($id);
     }
 }

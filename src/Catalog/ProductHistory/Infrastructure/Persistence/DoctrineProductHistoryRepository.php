@@ -17,12 +17,12 @@ final class DoctrineProductHistoryRepository extends DoctrineRepository implemen
         $this->persist($history);
     }
 
-    public function search(string $id): ?ProductHistory
+    public function find(string $id): ?ProductHistory
     {
         return $this->repository(ProductHistory::class)->find($id);
     }
 
-    public function searchAll(ProductId $id): ProductHistories
+    public function findAll(ProductId $id): ProductHistories
     {
         return new ProductHistories($this->repository(ProductHistory::class)->findBy(
             ['productId' => $id],

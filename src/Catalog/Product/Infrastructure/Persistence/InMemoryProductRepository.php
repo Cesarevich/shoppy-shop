@@ -19,12 +19,12 @@ final class InMemoryProductRepository implements ProductRepository
         $this->products[$product->id()->value()] = $product;
     }
 
-    public function search(ProductId $id): ?Product
+    public function find(ProductId $id): ?Product
     {
         return $this->products[$id->value()] ?? null;
     }
 
-    public function searchAll(): Products
+    public function findAll(): Products
     {
         return new Products(array_values($this->products));
     }

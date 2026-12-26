@@ -20,12 +20,12 @@ final class InMemoryTypeRepository implements TypeRepository
         $this->types[$type->id()->value()] = $type;
     }
 
-    public function search(TypeId $id): ?Type
+    public function find(TypeId $id): ?Type
     {
         return $this->types[$id->value()] ?? null;
     }
 
-    public function searchByCode(TypeCode $code): ?Type
+    public function findByCode(TypeCode $code): ?Type
     {
         foreach ($this->types as $type) {
             if ($type->code()->equals($code)) {

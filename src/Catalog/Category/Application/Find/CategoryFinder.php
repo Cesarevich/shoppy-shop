@@ -15,7 +15,7 @@ final readonly class CategoryFinder
 
     public function __invoke(CategoryId $id): Category
     {
-        $category = $this->repository->search($id);
+        $category = $this->repository->find($id);
         if (null === $category) {
             throw new CategoryNotExists($id);
         }

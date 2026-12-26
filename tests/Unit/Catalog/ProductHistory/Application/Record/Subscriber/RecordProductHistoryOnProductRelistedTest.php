@@ -23,7 +23,7 @@ final class RecordProductHistoryOnProductRelistedTest extends TestCase
 
         $subscriber($event);
 
-        $history = $repository->search($event->eventId());
+        $history = $repository->find($event->eventId());
         self::assertNotNull($history);
         self::assertSame($productId, $history->productId()->value());
         self::assertSame('product.relisted', $history->eventName());

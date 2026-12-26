@@ -23,7 +23,7 @@ final class RecordProductHistoryOnProductListedTest extends TestCase
 
         $subscriber($event);
 
-        $history = $repository->search($event->eventId());
+        $history = $repository->find($event->eventId());
         self::assertNotNull($history);
         self::assertSame($productId, $history->productId()->value());
         self::assertSame('product.listed', $history->eventName());
@@ -45,7 +45,7 @@ final class RecordProductHistoryOnProductListedTest extends TestCase
         $subscriber($event);
         $subscriber($event);
 
-        $history = $repository->search($event->eventId());
+        $history = $repository->find($event->eventId());
         self::assertNotNull($history);
         self::assertSame([
             'listingStatus' => [

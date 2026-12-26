@@ -15,7 +15,7 @@ final readonly class ProductFinder
 
     public function __invoke(ProductId $id): Product
     {
-        $product = $this->repository->search($id);
+        $product = $this->repository->find($id);
         if (null === $product) {
             throw new ProductNotExists($id);
         }

@@ -19,7 +19,7 @@ final readonly class ProductHistoryRecorder
 
     public function recordChanged(ProductChangedDomainEvent $event): void
     {
-        if (null !== $this->repository->search($event->eventId())) {
+        if (null !== $this->repository->find($event->eventId())) {
             return;
         }
 
@@ -34,7 +34,7 @@ final readonly class ProductHistoryRecorder
 
     public function recordListed(ProductListedDomainEvent $event): void
     {
-        if (null !== $this->repository->search($event->eventId())) {
+        if (null !== $this->repository->find($event->eventId())) {
             return;
         }
 
@@ -54,7 +54,7 @@ final readonly class ProductHistoryRecorder
 
     public function recordRelisted(ProductRelistedDomainEvent $event): void
     {
-        if (null !== $this->repository->search($event->eventId())) {
+        if (null !== $this->repository->find($event->eventId())) {
             return;
         }
 
@@ -74,7 +74,7 @@ final readonly class ProductHistoryRecorder
 
     public function recordWithdrawn(ProductWithdrawnDomainEvent $event): void
     {
-        if (null !== $this->repository->search($event->eventId())) {
+        if (null !== $this->repository->find($event->eventId())) {
             return;
         }
 

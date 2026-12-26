@@ -47,7 +47,7 @@ final class CreateProductCommandHandlerTest extends TestCase
 
         $this->handler->__invoke($command);
 
-        $saved = $this->productRepository->search(new ProductId($command->id()));
+        $saved = $this->productRepository->find(new ProductId($command->id()));
         self::assertNotNull($saved);
         self::assertTrue($saved->id()->equals($product->id()));
         self::assertTrue($saved->typeId()->equals($product->typeId()));
@@ -69,7 +69,7 @@ final class CreateProductCommandHandlerTest extends TestCase
         } catch (TypeNotExists) {
         }
 
-        self::assertNull($this->productRepository->search(new ProductId($command->id())));
+        self::assertNull($this->productRepository->find(new ProductId($command->id())));
         self::assertSame([], $this->eventBus->published());
     }
 

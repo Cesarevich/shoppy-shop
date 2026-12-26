@@ -20,7 +20,7 @@ final readonly class WithdrawProductFromSaleCommandHandler implements CommandHan
     public function __invoke(WithdrawProductFromSaleCommand $command): void
     {
         $productId = new ProductId($command->id());
-        $product = $this->repository->search($productId);
+        $product = $this->repository->find($productId);
         if (null === $product) {
             throw new ProductNotExists($productId);
         }

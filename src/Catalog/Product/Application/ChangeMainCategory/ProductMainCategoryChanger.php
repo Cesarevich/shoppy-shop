@@ -20,7 +20,7 @@ final readonly class ProductMainCategoryChanger
         ProductId $productId,
         CategoryId $categoryId,
     ): Product {
-        $product = $this->repository->search($productId);
+        $product = $this->repository->find($productId);
         if (null === $product) {
             throw new ProductNotExists($productId);
         }

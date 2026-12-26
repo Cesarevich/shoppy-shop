@@ -17,12 +17,12 @@ final class DoctrineTypeRepository extends DoctrineRepository implements TypeRep
         $this->persist($type);
     }
 
-    public function search(TypeId $id): ?Type
+    public function find(TypeId $id): ?Type
     {
         return $this->repository(Type::class)->find($id);
     }
 
-    public function searchByCode(TypeCode $code): ?Type
+    public function findByCode(TypeCode $code): ?Type
     {
         return $this->repository(Type::class)->findOneBy(['code' => $code->value()]);
     }

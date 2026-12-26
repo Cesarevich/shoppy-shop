@@ -20,7 +20,7 @@ final readonly class ListProductOnSaleCommandHandler implements CommandHandler
     public function __invoke(ListProductOnSaleCommand $command): void
     {
         $productId = new ProductId($command->id());
-        $product = $this->repository->search($productId);
+        $product = $this->repository->find($productId);
         if (null === $product) {
             throw new ProductNotExists($productId);
         }

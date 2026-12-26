@@ -57,7 +57,7 @@ abstract class CategoriesWebTestCase extends WebTestCase
 
         /** @var CategoryRepository $categories */
         $categories = self::getContainer()->get(CategoryRepository::class);
-        $category = $categories->search(new CategoryId($id));
+        $category = $categories->find(new CategoryId($id));
         if (null === $category) {
             throw new LogicException(sprintf('Category <%s> was not found after request.', $id));
         }

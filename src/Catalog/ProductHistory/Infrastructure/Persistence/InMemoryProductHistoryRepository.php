@@ -19,12 +19,12 @@ final class InMemoryProductHistoryRepository implements ProductHistoryRepository
         $this->entries[$history->id()] = $history;
     }
 
-    public function search(string $id): ?ProductHistory
+    public function find(string $id): ?ProductHistory
     {
         return $this->entries[$id] ?? null;
     }
 
-    public function searchAll(ProductId $id): ProductHistories
+    public function findAll(ProductId $id): ProductHistories
     {
         $entries = [];
         foreach ($this->entries as $history) {
