@@ -30,5 +30,7 @@ return (new Config())
             'sort_algorithm' => 'alpha',
         ],
         'php_unit_method_casing' => ['case' => 'camel_case'],
+        // todo rule-yoda-style отключить: решить, нужен ли yoda на весь проект.
+        // Сейчас правило yoda_style не включено, а в коде сравнения часто пишут как null === $value.
     ])
     ->setFinder($finder);

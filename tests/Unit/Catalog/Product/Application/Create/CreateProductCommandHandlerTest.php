@@ -12,62 +12,69 @@ use App\Catalog\Product\Infrastructure\Persistence\InMemoryProductRepository;
 use App\Catalog\Type\Domain\Exception\TypeNotExists;
 use App\Catalog\Type\Domain\ValueObject\TypeId;
 use App\Catalog\Type\Infrastructure\Persistence\InMemoryTypeRepository;
-use App\Shared\Domain\Bus\Event\EventBus;
 use App\Tests\Mother\Catalog\Product\CreateProductCommandMother;
 use App\Tests\Mother\Catalog\Product\ProductMother;
 use App\Tests\Mother\Catalog\Type\TypeMother;
+use App\Tests\Shared\Bus\Event\RecordingEventBus;
 use PHPUnit\Framework\TestCase;
 
 final class CreateProductCommandHandlerTest extends TestCase
 {
+    private InMemoryProductRepository $productRepository;
+
+    private InMemoryTypeRepository $typeRepository;
+
+    private RecordingEventBus $eventBus;
+
+    private CreateProductCommandHandler $handler;
+
+    protected function setUp(): void
+    {
+        $this->productRepository = new InMemoryProductRepository();
+        $this->typeRepository = new InMemoryTypeRepository();
+        $this->eventBus = new RecordingEventBus();
+        $this->handler = new CreateProductCommandHandler(
+            new ProductCreator($this->productRepository, $this->typeRepository),
+            $this->eventBus,
+        );
+    }
+
     public function testCreatesValidProduct(): void
     {
         $command = CreateProductCommandMother::create();
         $product = ProductMother::fromCommand($command);
-        $type = TypeMother::create(id: new TypeId($command->typeId()));
+        $this->generatePersistedType(new TypeId($command->typeId()));
 
-        $types = new InMemoryTypeRepository();
-        $types->save($type);
+        $this->handler->__invoke($command);
 
-        $repository = new InMemoryProductRepository();
-
-        $eventBus = $this->createMock(EventBus::class);
-        $eventBus->expects($this->once())
-            ->method('publish')
-            ->with($this->callback(
-                static fn(ProductCreatedDomainEvent $event): bool => $event->aggregateId() === $product->id()->value()
-                    && 'product.created' === $event::eventName(),
-            ));
-
-        $this->handler($repository, $types, $eventBus)->__invoke($command);
-
-        $saved = $repository->search(new ProductId($command->id()));
+        $saved = $this->productRepository->search(new ProductId($command->id()));
         self::assertNotNull($saved);
         self::assertTrue($saved->id()->equals($product->id()));
         self::assertTrue($saved->typeId()->equals($product->typeId()));
         self::assertTrue($saved->title()->equals($product->title()));
         self::assertTrue($saved->listPrice()->equals($product->listPrice()));
+
+        $events = $this->eventBus->published();
+        self::assertCount(1, $events);
+        self::assertTrue(ProductCreatedDomainEvent::fromProduct($product)->equals($events[0]));
     }
 
     public function testFailsWhenTypeDoesNotExist(): void
     {
         $command = CreateProductCommandMother::create();
 
-        $types = new InMemoryTypeRepository();
-        $repository = new InMemoryProductRepository();
+        try {
+            $this->handler->__invoke($command);
+            self::fail('Expected TypeNotExists');
+        } catch (TypeNotExists) {
+        }
 
-        $eventBus = $this->createMock(EventBus::class);
-        $eventBus->expects($this->never())->method('publish');
-
-        $this->expectException(TypeNotExists::class);
-        $this->handler($repository, $types, $eventBus)->__invoke($command);
+        self::assertNull($this->productRepository->search(new ProductId($command->id())));
+        self::assertSame([], $this->eventBus->published());
     }
 
-    private function handler(
-        InMemoryProductRepository $repository,
-        InMemoryTypeRepository $types,
-        EventBus $eventBus,
-    ): CreateProductCommandHandler {
-        return new CreateProductCommandHandler(new ProductCreator($repository, $types, $eventBus));
+    private function generatePersistedType(TypeId $typeId): void
+    {
+        $this->typeRepository->save(TypeMother::create(id: $typeId));
     }
 }

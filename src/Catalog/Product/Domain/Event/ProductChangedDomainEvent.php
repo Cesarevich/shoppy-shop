@@ -127,11 +127,6 @@ final class ProductChangedDomainEvent extends DomainEvent
 
     private static function sameDimensions(?Dimensions $current, ?Dimensions $next): bool
     {
-        // toDo должно уехать в сам Dimension а тут простое сравнение null не null
-        // todo скорость английской расскладки потренить
-        $current = self::specifiedDimensions($current);
-        $next = self::specifiedDimensions($next);
-
         if (null === $current || null === $next) {
             return null === $current && null === $next;
         }
@@ -142,24 +137,12 @@ final class ProductChangedDomainEvent extends DomainEvent
             && $current->height() === $next->height();
     }
 
-    // toDo подумать над мысль что в каталоге может ыть Новый год и там может быть много типов товаров,
-    // toDo а не только с рутом напрмер book
-    private static function specifiedDimensions(?Dimensions $dimensions): ?Dimensions
-    {
-        if (null === $dimensions || !$dimensions->isSpecified()) {
-            return null;
-        }
-
-        return $dimensions;
-    }
-
     /**
      * @return array{weight: int, length: int, width: int, height: int}|null
      */
     // todo тут не должно быть в самом дименшене сделать to__array
     private static function dimensionsPayload(?Dimensions $dimensions): ?array
     {
-        $dimensions = self::specifiedDimensions($dimensions);
         if (null === $dimensions) {
             return null;
         }

@@ -32,17 +32,14 @@ use App\Shared\Domain\Aggregate\AggregateRoot;
 
 final class Product extends AggregateRoot
 {
-    /** @var list<ProductCategory> */
-    private array $categories;
-
     public function __construct(
         private readonly ProductId $id,
         private readonly TypeId $typeId,
         private ProductDetails $productDetails,
         private ListingStatus $listingStatus,
-    ) {
-        $this->categories = [];
-    }
+        /** @var list<ProductCategory> */
+        private array $categories = [],
+    ) {}
 
     public static function create(
         ProductId $id,
@@ -86,6 +83,7 @@ final class Product extends AggregateRoot
         if ($this->listingStatus === ListingStatus::OnSale) {
             throw new ProductAlreadyOnSale($this->id);
         }
+
         if ($this->listingStatus !== ListingStatus::Withdrawn) {
             throw new ProductNotWithdrawn($this->id);
         }
@@ -96,10 +94,6 @@ final class Product extends AggregateRoot
 
     public function placeOn(CategoryId $categoryId): void
     {
-        if (!isset($this->categories)) {
-            $this->categories = [];
-        }
-
         $nextPriority = 1;
 
         foreach ($this->categories as $productCategory) {
@@ -121,10 +115,6 @@ final class Product extends AggregateRoot
 
     public function changeMainCategory(CategoryId $categoryId): void
     {
-        if (!isset($this->categories)) {
-            $this->categories = [];
-        }
-
         $newMainCategory = null;
         $currentMainCategory = null;
 
@@ -161,9 +151,11 @@ final class Product extends AggregateRoot
         if ($this->listingStatus === ListingStatus::Withdrawn) {
             throw new ProductAlreadyWithdrawn($this->id);
         }
+
         if ($this->listingStatus !== ListingStatus::OnSale) {
             throw new ProductNotOnSale($this->id);
         }
+
         $this->listingStatus = ListingStatus::Withdrawn;
         $this->record(ProductWithdrawnDomainEvent::fromProduct($this));
     }
@@ -176,17 +168,13 @@ final class Product extends AggregateRoot
     /** @param list<ProductCategory> $categories */
     public function restoreCategories(array $categories): void
     {
-        $this->categories = array_values($categories);
+        $this->categories = $categories;
     }
 
     /** @return list<ProductCategory> */
     public function categories(): array
     {
-        if (!isset($this->categories)) {
-            return [];
-        }
-
-        return array_values($this->categories);
+        return $this->categories;
     }
 
     public function typeId(): TypeId
@@ -216,10 +204,6 @@ final class Product extends AggregateRoot
 
     public function dimensions(): ?Dimensions
     {
-        if (null === $this->productDetails->dimensions || !$this->productDetails->dimensions->isSpecified()) {
-            return null;
-        }
-
         return $this->productDetails->dimensions;
     }
 

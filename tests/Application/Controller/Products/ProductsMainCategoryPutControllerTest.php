@@ -11,24 +11,7 @@ final class ProductsMainCategoryPutControllerTest extends ProductsWebTestCase
 {
     public function testProductChangeMainCategory(): void
     {
-        $product = $this->storeProduct();
-        $category = $this->storeCategory($product->typeId());
-        $newCategory = $this->storeCategory($product->typeId());
-
-        $this->client->jsonRequest(
-            'PUT',
-            '/products/' . $product->id()->value() . '/categories/' . $category->id()->value(),
-        );
-        self::assertResponseStatusCodeSame(201);
-        $this->assertStoredProductCategory($product->id(), $category->id(), 1);
-
-        $this->client->jsonRequest(
-            'PUT',
-            '/products/' . $product->id()->value() . '/categories/' . $newCategory->id()->value(),
-        );
-        self::assertResponseStatusCodeSame(201);
-        $this->assertStoredProductCategory($product->id(), $category->id(), 1);
-        $this->assertStoredProductCategory($product->id(), $newCategory->id(), 2);
+        [$product, $category, $newCategory] = $this->storeProductOnTwoCategories();
 
         $this->client->jsonRequest(
             'PUT',
@@ -54,13 +37,6 @@ final class ProductsMainCategoryPutControllerTest extends ProductsWebTestCase
     public function testRejectsWhenProductCategoryDoesNotExist(): void
     {
         $product = $this->storeProduct();
-        $category = $this->storeCategory($product->typeId());
-
-        $this->client->jsonRequest(
-            'PUT',
-            '/products/' . $product->id()->value() . '/categories/' . $category->id()->value(),
-        );
-        self::assertResponseStatusCodeSame(201);
 
         $this->client->jsonRequest(
             'PUT',

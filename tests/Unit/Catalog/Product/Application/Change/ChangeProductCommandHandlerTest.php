@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Catalog\Product\Application\Change;
 
 use App\Catalog\Product\Application\Change\ChangeProductCommandHandler;
-use App\Catalog\Product\Application\Change\ProductChange;
+use App\Catalog\Product\Application\Change\ProductChanger;
 use App\Catalog\Product\Domain\Event\ProductChangedDomainEvent;
 use App\Catalog\Product\Domain\Exception\ProductNotExists;
 use App\Catalog\Product\Infrastructure\Persistence\InMemoryProductRepository;
@@ -62,6 +62,6 @@ final class ChangeProductCommandHandlerTest extends TestCase
         InMemoryProductRepository $repository,
         EventBus $eventBus,
     ): ChangeProductCommandHandler {
-        return new ChangeProductCommandHandler(new ProductChange($repository, $eventBus));
+        return new ChangeProductCommandHandler(new ProductChanger($repository), $eventBus);
     }
 }

@@ -32,9 +32,23 @@ abstract class DomainEvent
         string $occurredOn,
     ): self;
 
+    public function equals(DomainEvent $other): bool
+    {
+        return $other instanceof static
+            && $this->aggregateId() === $other->aggregateId()
+            && $this->toPrimitives() === $other->toPrimitives();
+    }
+
     abstract public static function eventName(): string;
 
-    /** @return array<string, mixed> */
+    /**
+     * Наследник сериализует свои поля в примитивы: так тело события можно
+     * передать шине или сохранить без public-геттеров на каждое поле.
+     * fromPrimitives собирает событие обратно из этого массива.
+     * Сейчас InMemoryEventBus отдаёт подписчику сам объект и toPrimitives не вызывает.
+     *
+     * @return array<string, mixed>
+     */
     abstract public function toPrimitives(): array;
 
     final public function aggregateId(): string

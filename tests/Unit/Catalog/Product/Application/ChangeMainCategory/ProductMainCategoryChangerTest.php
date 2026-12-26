@@ -14,6 +14,7 @@ use App\Catalog\Product\Infrastructure\Persistence\InMemoryProductRepository;
 use App\Tests\Mother\Catalog\Product\ProductMother;
 use PHPUnit\Framework\TestCase;
 
+// todo удалить как дубликат, всё проверяется в handler
 final class ProductMainCategoryChangerTest extends TestCase
 {
     private InMemoryProductRepository $productRepository;

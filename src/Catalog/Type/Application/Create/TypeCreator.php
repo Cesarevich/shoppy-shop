@@ -11,20 +11,18 @@ use App\Catalog\Type\Domain\Type;
 use App\Catalog\Type\Domain\ValueObject\TypeCode;
 use App\Catalog\Type\Domain\ValueObject\TypeId;
 use App\Catalog\Type\Domain\ValueObject\TypeTitle;
-use App\Shared\Domain\Bus\Event\EventBus;
 
 final readonly class TypeCreator
 {
     public function __construct(
         private TypeRepository $repository,
-        private EventBus $bus,
     ) {}
 
     public function __invoke(
         TypeId $id,
         TypeCode $code,
         TypeTitle $title,
-    ): void {
+    ): Type {
         $type = $this->repository->search($id);
 
         if (null !== $type) {
@@ -44,6 +42,7 @@ final readonly class TypeCreator
         );
 
         $this->repository->save($type);
-        $this->bus->publish(...$type->pullDomainEvents());
+
+        return $type;
     }
 }

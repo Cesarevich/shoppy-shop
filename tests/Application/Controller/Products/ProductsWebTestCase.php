@@ -64,6 +64,23 @@ abstract class ProductsWebTestCase extends WebTestCase
         return $category;
     }
 
+    /** @return array{Product, Category, Category} */
+    protected function storeProductOnTwoCategories(): array
+    {
+        $product = $this->storeProduct();
+        $category = $this->storeCategory($product->typeId());
+        $newCategory = $this->storeCategory($product->typeId());
+
+        $product->placeOn($category->id());
+        $product->placeOn($newCategory->id());
+
+        foreach ($product->categories() as $productCategory) {
+            $this->persist($productCategory);
+        }
+
+        return [$product, $category, $newCategory];
+    }
+
     protected function assertStoredProductCategory(
         ProductId $productId,
         CategoryId $categoryId,

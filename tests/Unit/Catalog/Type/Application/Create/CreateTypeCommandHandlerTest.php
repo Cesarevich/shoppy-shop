@@ -34,7 +34,7 @@ final class CreateTypeCommandHandlerTest extends TestCase
                     && 'type.created' === $event::eventName(),
             ));
 
-        $this->handler(new TypeCreator($repository, $eventBus))->__invoke($command);
+        $this->handler(new TypeCreator($repository), $eventBus)->__invoke($command);
         $savedType = $repository->search(new TypeId($command->id()));
         self::assertNotNull($savedType);
         self::assertSame($command->id(), $savedType->id()->value());
@@ -55,7 +55,7 @@ final class CreateTypeCommandHandlerTest extends TestCase
         $eventBus->expects($this->never())->method('publish');
 
         $this->expectException(TypeAlreadyExists::class);
-        $this->handler(new TypeCreator($repository, $eventBus))->__invoke($command);
+        $this->handler(new TypeCreator($repository), $eventBus)->__invoke($command);
     }
 
     public function testFailsWhenTypeCodeAlreadyExists(): void
@@ -68,12 +68,13 @@ final class CreateTypeCommandHandlerTest extends TestCase
         $eventBus->expects($this->never())->method('publish');
 
         $this->expectException(TypeCodeAlreadyExists::class);
-        $this->handler(new TypeCreator($repository, $eventBus))->__invoke($command);
+        $this->handler(new TypeCreator($repository), $eventBus)->__invoke($command);
     }
 
     private function handler(
         TypeCreator $typeCreator,
+        EventBus $eventBus,
     ): CreateTypeCommandHandler {
-        return new CreateTypeCommandHandler($typeCreator);
+        return new CreateTypeCommandHandler($typeCreator, $eventBus);
     }
 }
