@@ -14,10 +14,14 @@ use App\Catalog\Product\Domain\ValueObject\ProductTitle;
 use App\Catalog\Product\Domain\ValueObject\Year;
 use App\Catalog\Type\Domain\ValueObject\TypeId;
 use App\Shared\Domain\Bus\Command\CommandHandler;
+use App\Shared\Domain\Bus\Event\EventBus;
 
 final readonly class CreateProductCommandHandler implements CommandHandler
 {
-    public function __construct(private ProductCreator $creator) {}
+    public function __construct(
+        private ProductCreator $creator,
+        private EventBus $bus,
+    ) {}
 
     public function __invoke(CreateProductCommand $command): void
     {
@@ -25,7 +29,7 @@ final readonly class CreateProductCommandHandler implements CommandHandler
         $ean = $command->ean();
         $year = $command->year();
 
-        $this->creator->__invoke(
+        $product = $this->creator->__invoke(
             new ProductId($command->id()),
             new TypeId($command->typeId()),
             new ProductDetails(
@@ -42,5 +46,7 @@ final readonly class CreateProductCommandHandler implements CommandHandler
                 new Money($command->listPriceAmount(), $command->listPriceCurrency()),
             ),
         );
+
+        $this->bus->publish(...$product->pullDomainEvents());
     }
 }

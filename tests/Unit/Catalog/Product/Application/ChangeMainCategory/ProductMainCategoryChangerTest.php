@@ -6,49 +6,51 @@ namespace App\Tests\Unit\Catalog\Product\Application\ChangeMainCategory;
 
 use App\Catalog\Category\Domain\ValueObject\CategoryId;
 use App\Catalog\Product\Application\ChangeMainCategory\ProductMainCategoryChanger;
-use App\Catalog\Product\Domain\Event\ProductMainCategoryChangedDomainEvent;
 use App\Catalog\Product\Domain\Exception\ProductCategoryNotExists;
 use App\Catalog\Product\Domain\Exception\ProductNotExists;
 use App\Catalog\Product\Domain\Product;
 use App\Catalog\Product\Domain\ValueObject\ProductId;
 use App\Catalog\Product\Infrastructure\Persistence\InMemoryProductRepository;
-use App\Shared\Domain\Bus\Event\EventBus;
 use App\Tests\Mother\Catalog\Product\ProductMother;
 use PHPUnit\Framework\TestCase;
 
 final class ProductMainCategoryChangerTest extends TestCase
 {
-    public function testChangesMainCategory(): void
+    private InMemoryProductRepository $productRepository;
+
+    private ProductMainCategoryChanger $changer;
+
+    protected function setUp(): void
+    {
+        $this->productRepository = new InMemoryProductRepository();
+        $this->changer = new ProductMainCategoryChanger(
+            $this->productRepository,
+        );
+    }
+
+    private function generatePersistedProduct(): Product
     {
         $productId = ProductId::random();
+        $product = ProductMother::create(id: $productId);
+
+        $this->productRepository->save($product);
+
+        return $product;
+    }
+    public function testChangesMainCategory(): void
+    {
+        $product = $this->generatePersistedProduct();
         $categoryId = CategoryId::random();
         $secondCategoryId = CategoryId::random();
-        $product = ProductMother::create(id: $productId);
         $product->placeOn($categoryId);
         $product->placeOn($secondCategoryId);
         $product->pullDomainEvents();
 
-        $productRepository = new InMemoryProductRepository();
-        $productRepository->save($product);
+        $this->productRepository->save($product);
 
-        $eventBus = $this->createMock(EventBus::class);
-        $eventBus->expects($this->once())
-            ->method('publish')
-            ->with($this->callback(
-                static fn(ProductMainCategoryChangedDomainEvent $event): bool => $event->aggregateId() === $productId->value()
-                    && 'product.category.main_changed' === $event::eventName()
-                    && $secondCategoryId->value() === $event->toPrimitives()['categoryId'],
-            ));
-
-        $changer = new ProductMainCategoryChanger(
-            $productRepository,
-            $eventBus,
-        );
-
-        $changer->__invoke($productId, $secondCategoryId);
-        $saved = $this->savedProduct($productRepository, $productId);
+        $this->changer->__invoke($product->id(), $secondCategoryId);
         $priorityByCategoryId = [];
-        foreach ($saved->categories() as $category) {
+        foreach ($product->categories() as $category) {
             $priorityByCategoryId[$category->categoryId()->value()] = $category->priority();
         }
 
@@ -65,49 +67,22 @@ final class ProductMainCategoryChangerTest extends TestCase
     {
         $productId = ProductId::random();
         $categoryId = CategoryId::random();
-        $productRepository = new InMemoryProductRepository();
-
-        $eventBus = $this->createMock(EventBus::class);
-        $eventBus->expects($this->never())->method('publish');
-
-        $changer = new ProductMainCategoryChanger(
-            $productRepository,
-            $eventBus,
-        );
 
         $this->expectException(ProductNotExists::class);
-        $changer->__invoke($productId, $categoryId);
+        $this->changer->__invoke($productId, $categoryId);
     }
 
     public function testFailsWhenProductCategoryDoesNotExist(): void
     {
-        $productId = ProductId::random();
+        $product = $this->generatePersistedProduct();
         $categoryId = CategoryId::random();
         $missingCategoryId = CategoryId::random();
-        $product = ProductMother::create(id: $productId);
         $product->placeOn($categoryId);
         $product->pullDomainEvents();
 
-        $productRepository = new InMemoryProductRepository();
-        $productRepository->save($product);
-
-        $eventBus = $this->createMock(EventBus::class);
-        $eventBus->expects($this->never())->method('publish');
-
-        $changer = new ProductMainCategoryChanger(
-            $productRepository,
-            $eventBus,
-        );
+        $this->productRepository->save($product);
 
         $this->expectException(ProductCategoryNotExists::class);
-        $changer->__invoke($productId, $missingCategoryId);
-    }
-
-    private function savedProduct(InMemoryProductRepository $productRepository, ProductId $productId): Product
-    {
-        $saved = $productRepository->search($productId);
-        self::assertNotNull($saved);
-
-        return $saved;
+        $this->changer->__invoke($product->id(), $missingCategoryId);
     }
 }
