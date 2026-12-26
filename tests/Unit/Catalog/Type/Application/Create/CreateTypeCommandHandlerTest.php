@@ -31,7 +31,7 @@ final class CreateTypeCommandHandlerTest extends TestCase
             ->method('publish')
             ->with($this->callback(
                 static fn(TypeCreatedDomainEvent $event): bool => $event->aggregateId() === $type->id()->value()
-                    && 'type.created' === $event::eventName(),
+                    && $event::eventName() === 'type.created',
             ));
 
         $this->handler(new TypeCreator($repository), $eventBus)->__invoke($command);

@@ -50,7 +50,7 @@ abstract class Uuid implements Stringable
 
     private function ensureIsValidUuid(string $id): void
     {
-        if (1 !== preg_match('/^' . self::PATTERN . '$/', $id)) {
+        if (preg_match('/^' . self::PATTERN . '$/', $id) !== 1) {
             throw new InvalidArgumentException(sprintf('<%s> does not allow the value <%s>.', static::class, $id));
         }
     }

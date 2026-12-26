@@ -14,7 +14,7 @@ final class TypeCode extends StringValueObject
     public function __construct(string $value)
     {
         $value = trim($value);
-        if ('' === $value) {
+        if ($value === '') {
             throw new InvalidArgumentException('Code cannot be empty.');
         }
         if (mb_strlen($value) > self::MAX_LENGTH) {

@@ -21,7 +21,7 @@ final class DoctrineProductRepository extends DoctrineRepository implements Prod
     public function find(ProductId $id): ?Product
     {
         $product = $this->repository(Product::class)->find($id);
-        if (null === $product) {
+        if ($product === null) {
             return null;
         }
 

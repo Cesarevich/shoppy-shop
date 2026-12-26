@@ -25,12 +25,12 @@ final readonly class ProductCategoryCreator
         CategoryId $categoryId,
     ): Product {
         $product = $this->productRepository->find($productId);
-        if (null === $product) {
+        if ($product === null) {
             throw new ProductNotExists($productId);
         }
 
         $category = $this->categoryRepository->find($categoryId);
-        if (null === $category) {
+        if ($category === null) {
             throw new CategoryNotExists($categoryId);
         }
 

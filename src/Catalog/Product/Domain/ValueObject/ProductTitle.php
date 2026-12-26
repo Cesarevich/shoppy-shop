@@ -12,7 +12,7 @@ final class ProductTitle extends StringValueObject
     public function __construct(string $value)
     {
         $value = trim($value);
-        if ('' === $value) {
+        if ($value === '') {
             throw new InvalidArgumentException('Product title cannot be empty.');
         }
         if (mb_strlen($value) > 255) {

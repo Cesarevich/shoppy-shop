@@ -32,7 +32,7 @@ final class ChangeProductCommandHandlerTest extends TestCase
             ->method('publish')
             ->with($this->callback(
                 static fn(ProductChangedDomainEvent $event): bool => $event->aggregateId() === $existing->id()->value()
-                    && 'product.changed' === $event::eventName(),
+                    && $event::eventName() === 'product.changed',
             ));
 
         $this->handler($repository, $eventBus)->__invoke($command);

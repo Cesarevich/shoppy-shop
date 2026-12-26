@@ -23,11 +23,11 @@ final class Dimensions
 
     public static function fromPrimitives(?int $weight, ?int $length, ?int $width, ?int $height): ?self
     {
-        if (null === $weight && null === $length && null === $width && null === $height) {
+        if ($weight === null && $length === null && $width === null && $height === null) {
             return null;
         }
 
-        if (null === $weight || null === $length || null === $width || null === $height) {
+        if ($weight === null || $length === null || $width === null || $height === null) {
             throw new InvalidArgumentException('Dimensions require weight, length, width and height together.');
         }
 

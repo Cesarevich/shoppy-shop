@@ -58,7 +58,7 @@ final class CategoriesPutController // toDo check (s) in TypesPutController
     private static function nullableStringFrom(array $payload, string $key): ?string
     {
         $value = $payload[$key] ?? null;
-        if (null === $value || '' === $value) {
+        if ($value === null || $value === '') {
             return null;
         }
 

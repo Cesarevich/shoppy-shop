@@ -34,7 +34,7 @@ final class CategoryMother
             new CategoryId($command->id()),
             new CategoryTitle($command->title()),
             new TypeId($command->typeId()),
-            null !== $parentId ? new CategoryId($parentId) : null,
+            $parentId !== null ? new CategoryId($parentId) : null,
         );
     }
 }

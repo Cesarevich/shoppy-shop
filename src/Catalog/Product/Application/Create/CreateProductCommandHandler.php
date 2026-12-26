@@ -34,9 +34,9 @@ final readonly class CreateProductCommandHandler implements CommandHandler
             new TypeId($command->typeId()),
             new ProductDetails(
                 new ProductTitle($command->title()),
-                null !== $ean ? new Ean($ean) : null,
-                null !== $description ? new ProductDescription($description) : null,
-                null !== $year ? new Year($year) : null,
+                $ean !== null ? new Ean($ean) : null,
+                $description !== null ? new ProductDescription($description) : null,
+                $year !== null ? new Year($year) : null,
                 Dimensions::fromPrimitives(
                     $command->weight(),
                     $command->length(),

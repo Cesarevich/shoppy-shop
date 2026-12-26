@@ -34,7 +34,7 @@ final class ProductChangedDomainEvent extends DomainEvent
     ): ?self {
         $changes = self::changesBetween($product, $productDetails);
 
-        if ([] === $changes) {
+        if ($changes === []) {
             return null;
         }
 
@@ -127,8 +127,8 @@ final class ProductChangedDomainEvent extends DomainEvent
 
     private static function sameDimensions(?Dimensions $current, ?Dimensions $next): bool
     {
-        if (null === $current || null === $next) {
-            return null === $current && null === $next;
+        if ($current === null || $next === null) {
+            return $current === null && $next === null;
         }
 
         return $current->weight() === $next->weight()
@@ -143,7 +143,7 @@ final class ProductChangedDomainEvent extends DomainEvent
     // todo тут не должно быть в самом дименшене сделать to__array
     private static function dimensionsPayload(?Dimensions $dimensions): ?array
     {
-        if (null === $dimensions) {
+        if ($dimensions === null) {
             return null;
         }
 

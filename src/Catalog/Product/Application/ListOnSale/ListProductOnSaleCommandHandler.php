@@ -21,7 +21,7 @@ final readonly class ListProductOnSaleCommandHandler implements CommandHandler
     {
         $productId = new ProductId($command->id());
         $product = $this->repository->find($productId);
-        if (null === $product) {
+        if ($product === null) {
             throw new ProductNotExists($productId);
         }
 

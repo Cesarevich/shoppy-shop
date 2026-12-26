@@ -23,7 +23,7 @@ final class ProductYearType extends Type
             return $value;
         }
 
-        if (null === $value || '' === $value) {
+        if ($value === null || $value === '') {
             return null;
         }
 
@@ -36,7 +36,7 @@ final class ProductYearType extends Type
 
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): mixed
     {
-        if (null === $value) {
+        if ($value === null) {
             return null;
         }
 

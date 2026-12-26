@@ -12,7 +12,7 @@ final class ProductDescription extends StringValueObject
     public function __construct(string $value)
     {
         $value = trim($value);
-        if ('' === $value) {
+        if ($value === '') {
             throw new InvalidArgumentException('Product description cannot be empty. Pass null instead.');
         }
 

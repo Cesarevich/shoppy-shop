@@ -59,7 +59,7 @@ final class Product extends AggregateRoot
 
         $this->productDetails = $productDetails;
 
-        if (null !== $event) {
+        if ($event !== null) {
             $this->record($event);
         }
     }
@@ -123,12 +123,12 @@ final class Product extends AggregateRoot
                 $newMainCategory = $productCategory;
             }
 
-            if (1 === $productCategory->priority()) {
+            if ($productCategory->priority() === 1) {
                 $currentMainCategory = $productCategory;
             }
         }
 
-        if (null === $newMainCategory) {
+        if ($newMainCategory === null) {
             throw new ProductCategoryNotExists($this->id, $categoryId);
         }
 
@@ -139,7 +139,7 @@ final class Product extends AggregateRoot
         $previousPriority = $newMainCategory->priority();
         $newMainCategory->changePriority(1);
 
-        if (null !== $currentMainCategory) {
+        if ($currentMainCategory !== null) {
             $currentMainCategory->changePriority($previousPriority);
         }
 

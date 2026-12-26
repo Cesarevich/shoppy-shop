@@ -10,7 +10,7 @@ final class Ean
 {
     public function __construct(private readonly string $value)
     {
-        if (1 !== preg_match('/^\d{8}$|^\d{13}$/', $value)) {
+        if (preg_match('/^\d{8}$|^\d{13}$/', $value) !== 1) {
             throw new InvalidArgumentException(sprintf('<%s> is not a valid EAN-8 or EAN-13.', $value));
         }
     }

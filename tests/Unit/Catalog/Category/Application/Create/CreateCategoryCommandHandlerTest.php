@@ -38,7 +38,7 @@ final class CreateCategoryCommandHandlerTest extends TestCase
             ->method('publish')
             ->with($this->callback(
                 static fn(CategoryCreatedDomainEvent $event): bool => $event->aggregateId() === $command->id()
-                    && 'category.created' === $event::eventName(),
+                    && $event::eventName() === 'category.created',
             ));
 
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);
@@ -71,7 +71,7 @@ final class CreateCategoryCommandHandlerTest extends TestCase
             ->method('publish')
             ->with($this->callback(
                 static fn(CategoryCreatedDomainEvent $event): bool => $event->aggregateId() === $command->id()
-                    && 'category.created' === $event::eventName(),
+                    && $event::eventName() === 'category.created',
             ));
 
         $this->handler($categoryRepository, $typeRepository, $eventBus)->__invoke($command);

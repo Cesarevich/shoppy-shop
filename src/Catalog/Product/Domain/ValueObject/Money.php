@@ -15,7 +15,7 @@ final class Money
         if ($amount < 0) {
             throw new InvalidArgumentException('Money amount cannot be negative.');
         }
-        if (1 !== preg_match('/^[A-Z]{3}$/', $currency)) {
+        if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
             throw new InvalidArgumentException(sprintf('<%s> is not an ISO currency code.', $currency));
         }
     }

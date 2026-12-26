@@ -91,7 +91,7 @@ abstract class ProductsWebTestCase extends WebTestCase
         /** @var ProductRepository $products */
         $products = self::getContainer()->get(ProductRepository::class);
         $product = $products->find($productId);
-        if (null === $product) {
+        if ($product === null) {
             throw new LogicException(sprintf('Product <%s> was not found after request.', $productId->value()));
         }
 
@@ -119,7 +119,7 @@ abstract class ProductsWebTestCase extends WebTestCase
         /** @var ProductRepository $products */
         $products = self::getContainer()->get(ProductRepository::class);
         $product = $products->find($id);
-        if (null === $product) {
+        if ($product === null) {
             throw new LogicException(sprintf('Product <%s> was not found after request.', $id->value()));
         }
 

@@ -40,7 +40,7 @@ final class InMemoryQueryBus implements QueryBus
     private function queryClassFrom(object $handler): string
     {
         $method = (new ReflectionClass($handler))->getMethod('__invoke');
-        if (1 !== $method->getNumberOfParameters()) {
+        if ($method->getNumberOfParameters() !== 1) {
             throw new LogicException(sprintf('Handler <%s> __invoke must have exactly one parameter.', $handler::class));
         }
 

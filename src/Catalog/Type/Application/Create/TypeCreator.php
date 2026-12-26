@@ -25,13 +25,13 @@ final readonly class TypeCreator
     ): Type {
         $type = $this->repository->find($id);
 
-        if (null !== $type) {
+        if ($type !== null) {
             throw new TypeAlreadyExists($id);
         }
 
         $typeCode = $this->repository->findByCode($code);
 
-        if (null !== $typeCode) {
+        if ($typeCode !== null) {
             throw new TypeCodeAlreadyExists($code);
         }
 

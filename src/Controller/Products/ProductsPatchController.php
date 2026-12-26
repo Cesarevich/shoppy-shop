@@ -52,7 +52,7 @@ final class ProductsPatchController
     /** @param array<string, mixed> $payload */
     private static function requiredStringFrom(array $payload, string $key): string
     {
-        if (!array_key_exists($key, $payload) || !is_string($payload[$key]) || '' === $payload[$key]) {
+        if (!array_key_exists($key, $payload) || !is_string($payload[$key]) || $payload[$key] === '') {
             throw new InvalidArgumentException(sprintf('<%s> is required.', $key));
         }
 
@@ -81,7 +81,7 @@ final class ProductsPatchController
     private static function nullableStringFrom(array $payload, string $key): ?string
     {
         $value = $payload[$key] ?? null;
-        if (null === $value || '' === $value) {
+        if ($value === null || $value === '') {
             return null;
         }
 
@@ -92,7 +92,7 @@ final class ProductsPatchController
     private static function nullableIntFrom(array $payload, string $key): ?int
     {
         $value = $payload[$key] ?? null;
-        if (null === $value || '' === $value) {
+        if ($value === null || $value === '') {
             return null;
         }
         if (is_int($value)) {

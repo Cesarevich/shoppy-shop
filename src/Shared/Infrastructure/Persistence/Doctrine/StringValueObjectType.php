@@ -23,7 +23,7 @@ abstract class StringValueObjectType extends StringType
         }
 
         $string = parent::convertToPHPValue($value, $platform);
-        if (!is_string($string) || '' === $string) {
+        if (!is_string($string) || $string === '') {
             return null;
         }
 
@@ -32,7 +32,7 @@ abstract class StringValueObjectType extends StringType
 
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?string
     {
-        if (null === $value) {
+        if ($value === null) {
             return null;
         }
 

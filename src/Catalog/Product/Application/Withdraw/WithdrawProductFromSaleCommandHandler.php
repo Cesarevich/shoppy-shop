@@ -21,7 +21,7 @@ final readonly class WithdrawProductFromSaleCommandHandler implements CommandHan
     {
         $productId = new ProductId($command->id());
         $product = $this->repository->find($productId);
-        if (null === $product) {
+        if ($product === null) {
             throw new ProductNotExists($productId);
         }
 
