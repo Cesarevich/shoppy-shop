@@ -36,14 +36,10 @@ final class ProductsCategoryPutController
                     $categoryId,
                 ),
             );
-        } catch (ProductNotExists) {
-            return new JsonResponse(['error' => 'product_not_exists'], Response::HTTP_BAD_REQUEST);
-        } catch (CategoryNotExists) {
-            return new JsonResponse(['error' => 'category_not_exists'], Response::HTTP_BAD_REQUEST);
-        } catch (ProductCategoryTypeMismatch) {
-            return new JsonResponse(['error' => 'product_category_type_mismatch'], Response::HTTP_BAD_REQUEST);
-        } catch (ProductCategoryAlreadyExists) {
-            return new JsonResponse(['error' => 'product_category_already_exists'], Response::HTTP_CONFLICT);
+        } catch (ProductNotExists|CategoryNotExists|ProductCategoryTypeMismatch $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_BAD_REQUEST);
+        } catch (ProductCategoryAlreadyExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
         }
 
         return new Response('', Response::HTTP_CREATED);

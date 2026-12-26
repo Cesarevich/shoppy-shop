@@ -34,10 +34,8 @@ final class TypePutController
                     self::stringFrom($payload, 'title'),
                 ),
             );
-        } catch (TypeAlreadyExists) {
-            return new JsonResponse(['error' => 'type_already_exists'], Response::HTTP_CONFLICT);
-        } catch (TypeCodeAlreadyExists) {
-            return new JsonResponse(['error' => 'type_code_already_exists'], Response::HTTP_CONFLICT);
+        } catch (TypeAlreadyExists|TypeCodeAlreadyExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
         }
 
         return new Response('', Response::HTTP_CREATED);

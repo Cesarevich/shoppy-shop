@@ -29,12 +29,10 @@ final class ProductsOnSalePostController
                     $id,
                 ),
             );
-        } catch (ProductNotExists) {
-            return new JsonResponse(['error' => 'product_not_exists'], Response::HTTP_NOT_FOUND);
-        } catch (ProductAlreadyOnSale) {
-            return new JsonResponse(['error' => 'product_already_on_sale'], Response::HTTP_CONFLICT);
-        } catch (ProductNotInDraft) {
-            return new JsonResponse(['error' => 'product_not_in_draft'], Response::HTTP_CONFLICT);
+        } catch (ProductNotExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
+        } catch (ProductAlreadyOnSale|ProductNotInDraft $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
         }
 
         return new Response('', Response::HTTP_NO_CONTENT);

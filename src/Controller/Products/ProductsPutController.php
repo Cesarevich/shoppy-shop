@@ -43,10 +43,10 @@ final class ProductsPutController
                     self::stringFrom($payload, 'listPriceCurrency', 'BYN'),
                 ),
             );
-        } catch (TypeNotExists) {
-            return new JsonResponse(['error' => 'type_not_exists'], Response::HTTP_BAD_REQUEST);
-        } catch (ProductAlreadyExists) {
-            return new JsonResponse(['error' => 'product_already_exists'], Response::HTTP_CONFLICT);
+        } catch (TypeNotExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_BAD_REQUEST);
+        } catch (ProductAlreadyExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
         }
 
         return new Response('', Response::HTTP_CREATED);

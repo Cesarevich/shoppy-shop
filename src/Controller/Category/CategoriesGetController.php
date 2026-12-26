@@ -24,8 +24,8 @@ final class CategoriesGetController
     {
         try {
             $response = $this->queryBus->ask(new FindCategoryQuery($id));
-        } catch (CategoryNotExists) {
-            return new JsonResponse(['error' => 'category_not_exists'], Response::HTTP_NOT_FOUND);
+        } catch (CategoryNotExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
         }
 
         if (!$response instanceof CategoryResponse) {

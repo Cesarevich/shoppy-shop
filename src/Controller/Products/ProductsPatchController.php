@@ -42,8 +42,8 @@ final class ProductsPatchController
                     self::requiredStringFrom($payload, 'listPriceCurrency'),
                 ),
             );
-        } catch (ProductNotExists) {
-            return new JsonResponse(['error' => 'product_not_exists'], Response::HTTP_NOT_FOUND);
+        } catch (ProductNotExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
         }
 
         return new Response('', Response::HTTP_NO_CONTENT);

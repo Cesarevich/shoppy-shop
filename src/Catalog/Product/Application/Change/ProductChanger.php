@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Catalog\Product\Application\Change;
 
-use App\Catalog\Product\Application\Find\ProductFinder;
+use App\Catalog\Product\Domain\Exception\ProductNotExists;
 use App\Catalog\Product\Domain\Repository\ProductRepository;
 use App\Catalog\Product\Domain\ValueObject\ProductDetails;
 use App\Catalog\Product\Domain\ValueObject\ProductId;
@@ -21,8 +21,10 @@ final readonly class ProductChange
         ProductId $id,
         ProductDetails $productDetails,
     ): void {
-        // todo или лучше через конструктор? Вроде просто обёртка над методом репы и зачем усложнять в констрктор
-        $product = new ProductFinder($this->repository)->__invoke($id);
+        $product = $this->repository->search($id);
+        if (null === $product) {
+            throw new ProductNotExists($id);
+        }
         $product->change($productDetails);
 
         $this->repository->save($product);

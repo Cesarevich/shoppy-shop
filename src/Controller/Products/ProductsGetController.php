@@ -24,8 +24,8 @@ final class ProductsGetController
     {
         try {
             $response = $this->queryBus->ask(new FindProductQuery($id));
-        } catch (ProductNotExists) {
-            return new JsonResponse(['error' => 'product_not_exists'], Response::HTTP_NOT_FOUND);
+        } catch (ProductNotExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
         }
 
         if (!$response instanceof ProductResponse) {

@@ -34,10 +34,8 @@ final class ProductsMainCategoryPutController
                     $categoryId,
                 ),
             );
-        } catch (ProductNotExists) {
-            return new JsonResponse(['error' => 'product_not_exists'], Response::HTTP_BAD_REQUEST);
-        } catch (ProductCategoryNotExists) {
-            return new JsonResponse(['error' => 'product_category_not_exists'], Response::HTTP_BAD_REQUEST);
+        } catch (ProductNotExists|ProductCategoryNotExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_BAD_REQUEST);
         }
 
         return new Response('', Response::HTTP_NO_CONTENT);

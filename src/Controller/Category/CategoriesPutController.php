@@ -37,14 +37,10 @@ final class CategoriesPutController // toDo check (s) in TypesPutController
                     self::nullableStringFrom($payload, 'parentId'),
                 ),
             );
-        } catch (CategoryAlreadyExists) {
-            return new JsonResponse(['error' => 'category_already_exists'], Response::HTTP_CONFLICT);
-        } catch (TypeNotExists) {
-            return new JsonResponse(['error' => 'type_not_exists'], Response::HTTP_BAD_REQUEST);
-        } catch (CategoryNotExists) {
-            return new JsonResponse(['error' => 'category_not_exists'], Response::HTTP_BAD_REQUEST);
-        } catch (CategoryParentTypeMismatch) {
-            return new JsonResponse(['error' => 'category_parent_type_mismatch'], Response::HTTP_BAD_REQUEST);
+        } catch (TypeNotExists|CategoryNotExists|CategoryParentTypeMismatch $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_BAD_REQUEST);
+        } catch (CategoryAlreadyExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
         }
 
         return new Response('', Response::HTTP_CREATED);

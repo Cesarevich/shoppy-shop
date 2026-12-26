@@ -29,12 +29,10 @@ final readonly class ProductsRelistPostController
                     $id,
                 ),
             );
-        } catch (ProductNotExists) {
-            return new JsonResponse(['error' => 'product_not_exists'], Response::HTTP_NOT_FOUND);
-        } catch (ProductAlreadyOnSale) {
-            return new JsonResponse(['error' => 'product_already_on_sale'], Response::HTTP_CONFLICT);
-        } catch (ProductNotWithdrawn) {
-            return new JsonResponse(['error' => 'product_not_withdrawn'], Response::HTTP_CONFLICT);
+        } catch (ProductNotExists $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
+        } catch (ProductAlreadyOnSale|ProductNotWithdrawn $e) {
+            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
         }
 
         return new Response('', Response::HTTP_NO_CONTENT);
