@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Products;
 
 use App\Catalog\Product\Application\ChangeMainCategory\ChangeProductMainCategoryCommand;
-use App\Catalog\Product\Domain\Exception\ProductCategoryNotExists;
-use App\Catalog\Product\Domain\Exception\ProductNotExists;
 use App\Shared\Domain\Bus\Command\CommandBus;
 use App\Shared\Domain\ValueObject\Uuid;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -27,16 +24,12 @@ final class ProductsMainCategoryPutController
     )]
     public function __invoke(string $productId, string $categoryId): Response
     {
-        try {
-            $this->commandBus->dispatch(
-                new ChangeProductMainCategoryCommand(
-                    $productId,
-                    $categoryId,
-                ),
-            );
-        } catch (ProductNotExists|ProductCategoryNotExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_BAD_REQUEST);
-        }
+        $this->commandBus->dispatch(
+            new ChangeProductMainCategoryCommand(
+                $productId,
+                $categoryId,
+            ),
+        );
 
         return new Response('', Response::HTTP_NO_CONTENT);
     }

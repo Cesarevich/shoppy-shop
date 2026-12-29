@@ -14,6 +14,8 @@ services:
             tags: ['app.query_handler']
         App\Shared\Domain\Bus\Event\DomainEventSubscriber:
             tags: ['app.domain_event_subscriber']
+        App\Shared\Infrastructure\Http\HttpErrorStatuses:
+            tags: ['app.http_error_statuses']
 
     App\:
         resource: '../src/'
@@ -36,6 +38,10 @@ services:
     App\Shared\Infrastructure\Bus\Event\InMemoryEventBus:
         arguments:
             $subscribers: !tagged_iterator app.domain_event_subscriber
+
+    App\Shared\Infrastructure\Http\DomainErrorSubscriber:
+        arguments:
+            $statusMaps: !tagged_iterator app.http_error_statuses
 
     App\Shared\Domain\Bus\Command\CommandBus: '@App\Shared\Infrastructure\Bus\Command\InMemoryCommandBus'
     App\Shared\Domain\Bus\Query\QueryBus: '@App\Shared\Infrastructure\Bus\Query\InMemoryQueryBus'

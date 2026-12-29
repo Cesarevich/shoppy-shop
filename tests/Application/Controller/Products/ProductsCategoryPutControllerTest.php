@@ -52,7 +52,7 @@ final class ProductsCategoryPutControllerTest extends ProductsWebTestCase
             '/products/' . ProductId::random()->value() . '/categories/' . $category->id()->value(),
         );
 
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame('product_not_exists', $this->responseData()['error']);
     }
 
@@ -65,7 +65,7 @@ final class ProductsCategoryPutControllerTest extends ProductsWebTestCase
             '/products/' . $product->id()->value() . '/categories/' . CategoryId::random()->value(),
         );
 
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame('category_not_exists', $this->responseData()['error']);
     }
 

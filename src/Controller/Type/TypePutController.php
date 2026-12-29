@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Type;
 
 use App\Catalog\Type\Application\Create\CreateTypeCommand;
-use App\Catalog\Type\Domain\Exception\TypeAlreadyExists;
-use App\Catalog\Type\Domain\Exception\TypeCodeAlreadyExists;
 use App\Shared\Domain\Bus\Command\CommandBus;
 use App\Shared\Domain\ValueObject\Uuid;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -26,17 +23,13 @@ final class TypePutController
         /** @var array<string, mixed> $payload */
         $payload = $request->toArray();
 
-        try {
-            $this->commandBus->dispatch(
-                new CreateTypeCommand(
-                    $id,
-                    self::stringFrom($payload, 'code'),
-                    self::stringFrom($payload, 'title'),
-                ),
-            );
-        } catch (TypeAlreadyExists|TypeCodeAlreadyExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
-        }
+        $this->commandBus->dispatch(
+            new CreateTypeCommand(
+                $id,
+                self::stringFrom($payload, 'code'),
+                self::stringFrom($payload, 'title'),
+            ),
+        );
 
         return new Response('', Response::HTTP_CREATED);
     }

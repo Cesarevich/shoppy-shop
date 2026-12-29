@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Controller\Products;
 
 use App\Catalog\Product\Application\Change\ChangeProductCommand;
-use App\Catalog\Product\Domain\Exception\ProductNotExists;
 use App\Shared\Domain\Bus\Command\CommandBus;
 use App\Shared\Domain\ValueObject\Uuid;
 use InvalidArgumentException;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -26,25 +24,21 @@ final class ProductsPatchController
         /** @var array<string, mixed> $payload */
         $payload = $request->toArray();
 
-        try {
-            $this->commandBus->dispatch(
-                new ChangeProductCommand(
-                    $id,
-                    self::requiredStringFrom($payload, 'title'),
-                    self::nullableStringFrom($payload, 'ean'),
-                    self::nullableStringFrom($payload, 'description'),
-                    self::nullableIntFrom($payload, 'year'),
-                    self::nullableIntFrom($payload, 'weight'),
-                    self::nullableIntFrom($payload, 'length'),
-                    self::nullableIntFrom($payload, 'width'),
-                    self::nullableIntFrom($payload, 'height'),
-                    self::requiredIntFrom($payload, 'listPriceAmount'),
-                    self::requiredStringFrom($payload, 'listPriceCurrency'),
-                ),
-            );
-        } catch (ProductNotExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
-        }
+        $this->commandBus->dispatch(
+            new ChangeProductCommand(
+                $id,
+                self::requiredStringFrom($payload, 'title'),
+                self::nullableStringFrom($payload, 'ean'),
+                self::nullableStringFrom($payload, 'description'),
+                self::nullableIntFrom($payload, 'year'),
+                self::nullableIntFrom($payload, 'weight'),
+                self::nullableIntFrom($payload, 'length'),
+                self::nullableIntFrom($payload, 'width'),
+                self::nullableIntFrom($payload, 'height'),
+                self::requiredIntFrom($payload, 'listPriceAmount'),
+                self::requiredStringFrom($payload, 'listPriceCurrency'),
+            ),
+        );
 
         return new Response('', Response::HTTP_NO_CONTENT);
     }

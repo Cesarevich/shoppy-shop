@@ -5,12 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Products;
 
 use App\Catalog\Product\Application\RelistOnSale\RelistProductOnSaleCommand;
-use App\Catalog\Product\Domain\Exception\ProductAlreadyOnSale;
-use App\Catalog\Product\Domain\Exception\ProductNotExists;
-use App\Catalog\Product\Domain\Exception\ProductNotWithdrawn;
 use App\Shared\Domain\Bus\Command\CommandBus;
 use App\Shared\Domain\ValueObject\Uuid;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,17 +19,11 @@ final readonly class ProductsRelistPostController
     #[Route('/products/{id}/relist', name: 'products_post_relist', methods: ['POST'], requirements: ['id' => Uuid::PATTERN])]
     public function __invoke(string $id): Response
     {
-        try {
-            $this->commandBus->dispatch(
-                new RelistProductOnSaleCommand(
-                    $id,
-                ),
-            );
-        } catch (ProductNotExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
-        } catch (ProductAlreadyOnSale|ProductNotWithdrawn $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
-        }
+        $this->commandBus->dispatch(
+            new RelistProductOnSaleCommand(
+                $id,
+            ),
+        );
 
         return new Response('', Response::HTTP_NO_CONTENT);
     }

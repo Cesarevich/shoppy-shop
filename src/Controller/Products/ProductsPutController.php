@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Products;
 
 use App\Catalog\Product\Application\Create\CreateProductCommand;
-use App\Catalog\Product\Domain\Exception\ProductAlreadyExists;
-use App\Catalog\Type\Domain\Exception\TypeNotExists;
 use App\Shared\Domain\Bus\Command\CommandBus;
 use App\Shared\Domain\ValueObject\Uuid;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -26,28 +23,22 @@ final class ProductsPutController
         /** @var array<string, mixed> $payload */
         $payload = $request->toArray();
 
-        try {
-            $this->commandBus->dispatch(
-                new CreateProductCommand(
-                    $id,
-                    self::stringFrom($payload, 'typeId'),
-                    self::stringFrom($payload, 'title'),
-                    self::nullableStringFrom($payload, 'ean'),
-                    self::nullableStringFrom($payload, 'description'),
-                    self::nullableIntFrom($payload, 'year'),
-                    self::nullableIntFrom($payload, 'weight'),
-                    self::nullableIntFrom($payload, 'length'),
-                    self::nullableIntFrom($payload, 'width'),
-                    self::nullableIntFrom($payload, 'height'),
-                    self::intFrom($payload, 'listPriceAmount'),
-                    self::stringFrom($payload, 'listPriceCurrency', 'BYN'),
-                ),
-            );
-        } catch (TypeNotExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_BAD_REQUEST);
-        } catch (ProductAlreadyExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
-        }
+        $this->commandBus->dispatch(
+            new CreateProductCommand(
+                $id,
+                self::stringFrom($payload, 'typeId'),
+                self::stringFrom($payload, 'title'),
+                self::nullableStringFrom($payload, 'ean'),
+                self::nullableStringFrom($payload, 'description'),
+                self::nullableIntFrom($payload, 'year'),
+                self::nullableIntFrom($payload, 'weight'),
+                self::nullableIntFrom($payload, 'length'),
+                self::nullableIntFrom($payload, 'width'),
+                self::nullableIntFrom($payload, 'height'),
+                self::intFrom($payload, 'listPriceAmount'),
+                self::stringFrom($payload, 'listPriceCurrency', 'BYN'),
+            ),
+        );
 
         return new Response('', Response::HTTP_CREATED);
     }

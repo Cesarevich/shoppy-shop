@@ -5,13 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Category;
 
 use App\Catalog\Category\Application\Create\CreateCategoryCommand;
-use App\Catalog\Category\Domain\Exception\CategoryAlreadyExists;
-use App\Catalog\Category\Domain\Exception\CategoryNotExists;
-use App\Catalog\Category\Domain\Exception\CategoryParentTypeMismatch;
-use App\Catalog\Type\Domain\Exception\TypeNotExists;
 use App\Shared\Domain\Bus\Command\CommandBus;
 use App\Shared\Domain\ValueObject\Uuid;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -28,20 +23,14 @@ final class CategoriesPutController // toDo check (s) in TypesPutController
         /** @var array<string, mixed> $payload */
         $payload = $request->toArray();
 
-        try {
-            $this->commandBus->dispatch(
-                new CreateCategoryCommand(
-                    $id,
-                    self::stringFrom($payload, 'title'),
-                    self::stringFrom($payload, 'typeId'),
-                    self::nullableStringFrom($payload, 'parentId'),
-                ),
-            );
-        } catch (TypeNotExists|CategoryNotExists|CategoryParentTypeMismatch $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_BAD_REQUEST);
-        } catch (CategoryAlreadyExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
-        }
+        $this->commandBus->dispatch(
+            new CreateCategoryCommand(
+                $id,
+                self::stringFrom($payload, 'title'),
+                self::stringFrom($payload, 'typeId'),
+                self::nullableStringFrom($payload, 'parentId'),
+            ),
+        );
 
         return new Response('', Response::HTTP_CREATED);
     }

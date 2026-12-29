@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Controller\Products;
 
 use App\Catalog\Product\Application\Find\FindProductQuery;
-use App\Catalog\Product\Application\Find\ProductResponse;
-use App\Catalog\Product\Domain\Exception\ProductNotExists;
 use App\Shared\Domain\Bus\Query\QueryBus;
 use App\Shared\Domain\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,15 +20,7 @@ final class ProductsGetController
     #[Route('/products/{id}', name: 'products_get', methods: ['GET'], requirements: ['id' => Uuid::PATTERN])]
     public function __invoke(string $id): Response
     {
-        try {
-            $response = $this->queryBus->ask(new FindProductQuery($id));
-        } catch (ProductNotExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
-        }
-
-        if (!$response instanceof ProductResponse) {
-            return new JsonResponse(['error' => 'product_not_exists'], Response::HTTP_NOT_FOUND);
-        }
+        $response = $this->queryBus->ask(new FindProductQuery($id));
 
         return new JsonResponse($response->toArray());
     }

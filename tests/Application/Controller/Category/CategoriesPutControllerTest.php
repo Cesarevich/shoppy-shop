@@ -76,7 +76,7 @@ final class CategoriesPutControllerTest extends CategoriesWebTestCase
             'parentId' => CategoryId::random()->value(),
         ]);
 
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseStatusCodeSame(404);
         self::assertSame('category_not_exists', $this->responseData()['error']);
     }
 

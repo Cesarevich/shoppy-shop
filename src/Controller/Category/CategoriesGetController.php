@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Category;
 
-use App\Catalog\Category\Application\Find\CategoryResponse;
 use App\Catalog\Category\Application\Find\FindCategoryQuery;
-use App\Catalog\Category\Domain\Exception\CategoryNotExists;
 use App\Shared\Domain\Bus\Query\QueryBus;
 use App\Shared\Domain\ValueObject\Uuid;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,15 +20,7 @@ final class CategoriesGetController
     #[Route('/categories/{id}', name: 'categories_get', methods: ['GET'], requirements: ['id' => Uuid::PATTERN])]
     public function __invoke(string $id): Response
     {
-        try {
-            $response = $this->queryBus->ask(new FindCategoryQuery($id));
-        } catch (CategoryNotExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
-        }
-
-        if (!$response instanceof CategoryResponse) {
-            return new JsonResponse(['error' => 'category_not_exists'], Response::HTTP_NOT_FOUND);
-        }
+        $response = $this->queryBus->ask(new FindCategoryQuery($id));
 
         return new JsonResponse($response->toArray());
     }

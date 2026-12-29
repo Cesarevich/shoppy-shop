@@ -5,12 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Products;
 
 use App\Catalog\Product\Application\Withdraw\WithdrawProductFromSaleCommand;
-use App\Catalog\Product\Domain\Exception\ProductAlreadyWithdrawn;
-use App\Catalog\Product\Domain\Exception\ProductNotExists;
-use App\Catalog\Product\Domain\Exception\ProductNotOnSale;
 use App\Shared\Domain\Bus\Command\CommandBus;
 use App\Shared\Domain\ValueObject\Uuid;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,17 +19,11 @@ final class ProductsWithdrawPostController
     #[Route('/products/{id}/withdraw', name: 'products_post_withdraw', methods: ['POST'], requirements: ['id' => Uuid::PATTERN])]
     public function __invoke(string $id): Response
     {
-        try {
-            $this->commandBus->dispatch(
-                new WithdrawProductFromSaleCommand(
-                    $id,
-                ),
-            );
-        } catch (ProductNotExists $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_NOT_FOUND);
-        } catch (ProductAlreadyWithdrawn|ProductNotOnSale $e) {
-            return new JsonResponse(['error' => $e->errorCode()], Response::HTTP_CONFLICT);
-        }
+        $this->commandBus->dispatch(
+            new WithdrawProductFromSaleCommand(
+                $id,
+            ),
+        );
 
         return new Response('', Response::HTTP_NO_CONTENT);
     }
